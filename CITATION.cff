@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below, and credit the data providers listed in README.md."
+title: "Sgr A* in 3D: the black hole at the centre of the Milky Way in 3D, to true scale"
+authors:
+  - family-names: Battistel
+    given-names: Edoardo
+version: "1.6"
+date-released: 2026-11-22
+license: BSD-3-Clause
+repository-code: "https://github.com/EDOKILLER/sgr-a-star-3d"
+keywords:
+  - Sgr A*
+  - 3D
+  - black hole
+  - Kerr
+  - canvas
+  - visualisation

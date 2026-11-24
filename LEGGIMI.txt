@@ -1,0 +1,82 @@
+Sgr A* in 3D - versione 1.6 (22/11/2026)
+
+Novità della 1.6: stelle realistiche. Di nessuna stella S esiste una foto (S2 è larga circa
+6 microsecondi d'arco, centinaia di volte meno di quanto distingue GRAVITY): l'aspetto è
+calcolato dai parametri misurati negli spettri da Habibi et al. 2017 (ApJ 847, 120) per S1,
+S2, S4, S6, S8, S9, S12 (S2: 28 513 K, 5,5 raggi solari, 13,6 masse solari, 22 000 volte la
+luminosità del Sole, almeno 110 km/s all'equatore); per le altre valori indicativi (stelle B
+24 000 K e 4,5 raggi solari, giganti 3 800 K e 12 raggi solari). Colore del corpo nero alla
+temperatura della stella, raggio vero, bordo più scuro del centro, alone; da lontano un
+puntino più grande per le stelle più luminose. Pulsante «S2 da vicino» (seguendo una stella
+ci si avvicina fino a 0,03 UA). Nel riquadro a destra: temperatura, raggio, massa,
+luminosità, rotazione e distanza sotto cui le maree del buco nero distruggerebbero la stella.
+
+Novità della 1.5: il disco con l'effetto lente ha un orologio suo e gira sempre, 340 volte
+più veloce del vero (il bordo interno fa un giro in circa 6 secondi invece di 33 minuti),
+con strie più marcate e nodi luminosi che si stirano girando; si ferma con la pausa e va
+all'indietro con «Indietro nel tempo». Il gas di Sgr A* ha 7000 particelle (prima 3200),
+più piccole, disegnate come luce che si somma (più veloce); il numero si sceglie in «Mostra»
+(3000, 7000, 15000, 30000: se la scena scatta, sceglierne meno).
+
+Novità della 1.4: «Aspetto del gas» → «disco sottile con effetto lente (come le
+simulazioni NASA)». Ogni pixel segue a ritroso un raggio di luce nel campo del buco nero
+(scheda grafica, WebGL, senza librerie): si vede la parte dietro del disco piegata sopra e
+sotto l'ombra, l'anello di fotoni, il lato che viene verso di noi più luminoso (effetto
+Doppler relativistico) e il redshift gravitazionale; le strie ruotano alla velocità vera di
+ogni anello. Pulsanti «Disco di taglio» (6° sopra il piano, come l'immagine della NASA di
+J. Schnittman, 2019) e «Disco di faccia». Attenzione: Sgr A* non ha un disco così (il suo
+gas è debole e gonfio) e la luce è piegata come per un buco nero che non ruota.
+
+Novità della 1.3: pulsanti «« Più lento» e «Più veloce »» (anche tasti + e −, barra
+spaziatrice = pausa) e velocità fino a 10, 25 e 100 anni al secondo (a 100 anni al secondo
+S2 fa un giro in 0,16 secondi, S1 in 1,7). Sotto il cursore: quanto ci mette S2 a fare un
+giro alla velocità scelta. Nel menu «Mostra» si spiega che i puntini arancioni sono il gas.
+
+Novità della 1.2: girando la vista l'oggetto guardato resta al centro. Le frecce su/giù
+ora avvicinano e allontanano dal punto guardato (prima spostavano anche il centro della
+rotazione oltre il buco nero, che poi spariva ruotando); sinistra/destra spostano di lato e,
+se Sgr A* torna al centro dello schermo, la rotazione torna attorno a lui. Doppio clic su
+Sgr A* o su una stella: diventa il centro della rotazione (una stella viene anche seguita).
+
+Novità della 1.1: il pannello di sinistra non finisce più sotto il pulsante «Nascondi i
+pannelli»; quello di destra è più stretto e scorre; senza Chrome la scena si apre in una
+finestra nuova di Firefox invece che in una scheda.
+© 2026 Edoardo Battistel
+
+Programma a sé: il buco nero al centro della Galassia in 3D, tutto in scala vera.
+Funziona senza Internet. Apre la scena 3D in una finestra del browser (una finestra
+senza barre se c'è Chrome o Chromium, se no una scheda del browser predefinito),
+servita da un piccolo server locale (127.0.0.1:8793). Se il programma è già aperto,
+un nuovo avvio riapre solo la finestra. Si chiude da solo 3 minuti dopo che si è chiusa
+la pagina. Messaggi in ~/.cache/buco_nero_3d/avvio.log.
+
+Installazione
+  bash crea_eseguibile_ubuntu.sh    autotest, compilazione, autotest dell'eseguibile,
+                                    installazione (menu, Scrivania, comando BucoNero3D)
+  bash installa.sh                  installa come script (senza compilare)
+  BucoNero3D --esporta <cartella>   copia la pagina da sola (si apre con un doppio clic)
+  BucoNero3D --autotest             prova
+
+Comandi
+  - trascinare con il mouse: ruotare; rotellina (o pizzico): avvicinarsi e allontanarsi,
+    dall'orizzonte (0,12 UA) a 80 000 UA;
+  - frecce su/giù (W/S): avvicinarsi e allontanarsi; sinistra/destra (A/D): spostarsi di lato;
+    Maiuscolo = più veloce; doppio clic su un oggetto: ruotarci intorno;
+  - pulsanti: «Buco nero», «Segui S2», «Vista dalla Terra», salti di scala (Orizzonte, Disco,
+    Pericentro di S2, Stelle S), rotazione a pulsanti, menu «Segui» per ogni stella;
+  - tempo: da 0,1 secondi al secondo a 100 anni al secondo, pausa, all'indietro, «Oggi»;
+  - rotazione del buco nero (ipotesi, non misurata): cambia orizzonte, orbita stabile più
+    interna e velocità del gas.
+
+Dati e ipotesi
+  - 39 orbite di stelle S (37 «S» e 2 «R»): Gillessen et al. 2017 (VizieR J/ApJ/837/30, table3), distanza
+    8,28 kpc; posizioni nel sistema nord / est / lontano dalla Terra (le velocità di S2
+    tornano con le misure: +4016 km/s il 2018,2, −1833 km/s il 2018,6).
+  - Massa 4,3 milioni di masse solari: Rs = 0,085 UA = 12,7 milioni di km.
+  - Ombra (anello dell'EHT) disegnata con raggio 2,6 Rs; con «orizzonte ed ergosfera veri»
+    si vedono invece orizzonte di Kerr, ergosfera e orbita stabile più interna.
+  - Gas caldo: 7000 particelle su orbite circolari di Kerr (indicative: la forma vera del
+    flusso attorno a Sgr A* non è misurata); macchia calda a 8 RG = 4 Rs come i lampi visti
+    da GRAVITY nel 2018 (un giro in ~50 minuti), piano del gas e asse di rotazione
+    perpendicolari a quell'orbita (inclinazione 160°, quasi di faccia: ipotesi).
+  - Stelle: parametri di Habibi et al. 2017 dove misurati, altrimenti indicativi (vedi 1.6).
