@@ -85,6 +85,9 @@ const DEG = Math.PI / 180;
 const DISCO_I = 160 * DEG, DISCO_OM = 160 * DEG;
 
 const $ = id => document.getElementById(id);
+// modi: "normale" (programma), "sfondo" (sfondo del desktop) e "salvaschermo": scena semplice che si muove da sola
+const MODO = new URLSearchParams(location.search).get("modo") || window.MODO_PREDEFINITO || "normale";
+const QUIETO = MODO === "sfondo" || MODO === "salvaschermo";
 const cv = $("c"), cx = cv.getContext("2d");
 let W = 0, H = 0, DPR = 1, S = 1.5;
 
@@ -395,7 +398,10 @@ const ANELLI = [[1, "orbita della Terra (1 UA)", "#7fb3ff"], [30.07, "orbita di 
 const STELLE_FONDO = Array.from({length: 900}, () => { const z = 2 * Math.random() - 1, a = 2 * Math.PI * Math.random();
   const s = Math.sqrt(1 - z * z); return {v: [s * Math.cos(a), s * Math.sin(a), z], b: Math.random()}; });
 
-function disegna(dts) {
+let tempoGas = 0;                 // secondi di tempo del gas (nei modi quieti gira a una velocita' sua)
+const GAS_QUIETO = 90;            // nei modi quieti: 90 secondi di gas per secondo (il gas a 4 Rs fa un giro in ~35 s)
+function disegna(dts, dtsGas) {
+  if (dtsGas === undefined) dtsGas = dts;
   A = assi(); K = (H / 2) / Math.tan(FOV / 2);
   cx.fillStyle = "#05060c"; cx.fillRect(0, 0, W, H);
   // cielo di fondo (solo direzione)
@@ -430,7 +436,7 @@ function disegna(dts) {
   const disco = $("m_gas").checked && $("aspetto").value === "disco" && LENTE;
   if ($("m_gas").checked && !disco && qBH && pixel(60 * RG, qBH[2]) > 1.5) {
     for (const g of gas) {
-      const w = omega(g.r) * dts * verso;
+      const w = omega(g.r) * dtsGas * verso;
       g.phi = Math.abs(w) > 6 ? Math.random() * 2 * Math.PI : g.phi + w;
       const q = proietta(puntoDisco(g.r, g.phi, g.h)); if (!q) continue;
       (q[2] > qBH[2] ? dietro : davanti).push([q, g]);
@@ -439,7 +445,7 @@ function disegna(dts) {
   const tSec = (t - 2000) * ANNO_S;
   const fasciaM = [];
   if ($("m_gas").checked && !disco && qBH) {
-    const ph0 = omega(R_MACCHIA) * tSec;
+    const ph0 = omega(R_MACCHIA) * (QUIETO ? tempoGas : tSec);
     for (let k = 0; k < 24; k++) {
       const q = proietta(puntoDisco(R_MACCHIA, ph0 - k * 0.035, 0)); if (q) fasciaM.push([q, k]);
     }
@@ -676,18 +682,56 @@ addEventListener("resize", dimensiona);
 
 // ---------------------------------------------------------------- ciclo
 let ultimo = performance.now(), conta = 0;
+let tReale = 0;
+function pilota(dt) {
+  // camera automatica dei modi quieti: gira piano attorno a Sgr A* e va avanti e indietro tra il gas
+  // (pochi UA) e le orbite delle stelle (migliaia di UA), fermandosi un po' ai due estremi
+  const P = MODO === "sfondo" ? 300 : 120;
+  const c = (tReale % P) / P;
+  let x = 0.5 - 0.5 * Math.cos(2 * Math.PI * c);
+  x = x * x * (3 - 2 * x); x = x * x * (3 - 2 * x);
+  cam.T = [0, 0, 0]; segui = ""; cam.roll = 0;
+  cam.d = Math.exp(Math.log(5) + (Math.log(6500) - Math.log(5)) * x);
+  cam.yaw += 0.025 * dt;
+  cam.pitch = 0.35 + 0.25 * Math.sin(2 * Math.PI * tReale / (P * 1.7));
+}
+let ultimoDisegno = 0;
 function ciclo(ora) {
+  requestAnimationFrame(ciclo);
+  if (QUIETO && ora - ultimoDisegno < 32) return;                // nei modi quieti 30 immagini al secondo bastano
+  ultimoDisegno = ora;
   const dt = Math.min(0.1, (ora - ultimo) / 1000); ultimo = ora;
+  tReale += dt;
   const dts = inPausa ? 0 : velocita() * dt;
   t += verso * dts / ANNO_S;
   if (!inPausa) tempoDisco += verso * VEL_DISCO * dt;
-  muovi(dt);
+  const dtsGas = QUIETO ? GAS_QUIETO * dt : dts;
+  tempoGas += dtsGas;
+  if (QUIETO) pilota(dt); else muovi(dt);
   if (segui) cam.T = posizione(stelle.find(x => x.nome === segui), t).p;
-  disegna(dts);
-  if (++conta % 6 === 0) aggiornaTesti();
-  requestAnimationFrame(ciclo);
+  disegna(dts, dtsGas);
+  if (!QUIETO && ++conta % 6 === 0) aggiornaTesti();
 }
-dimensiona(); semina(); aggiornaTesti(); requestAnimationFrame(ciclo);
+if (QUIETO) {
+  // scena semplice: niente pannelli, confronti, direzione della Terra; tempo a 1 mese al secondo
+  for (const id of ["pannello", "info", "righello", "nascondi"]) $(id).style.display = "none";
+  $("m_conf").checked = false; $("m_terra").checked = false; $("m_vero").checked = false;
+  $("m_orbite").checked = true; $("m_nomi").checked = true; $("m_gas").checked = true; $("aspetto").value = "gas";
+  $("vel").value = 8; S = 1.4;
+  N_GAS = MODO === "sfondo" ? 3000 : 6000;
+  cam.yaw = 0.35; cam.pitch = 0.35;
+  document.body.style.cursor = "none"; cv.style.cursor = "none";
+}
+if (MODO === "salvaschermo") {
+  // tasti e clic: avvisa il programma, che chiude la finestra. I movimenti del mouse li guarda il programma
+  // (da GNOME): il browser ne genera di finti quando la finestra compare sotto il puntatore
+  let pronto = false, chiuso = false;
+  setTimeout(() => { pronto = true; }, 1500);
+  const esci = () => { if (!pronto || chiuso) return; chiuso = true;
+    fetch("/esci", {cache: "no-store"}).catch(() => {}); try { window.close(); } catch (e) {} };
+  for (const ev of ["keydown", "pointerdown", "wheel", "touchstart"]) addEventListener(ev, esci, {passive: true});
+}
+dimensiona(); semina(); if (!QUIETO) aggiornaTesti(); requestAnimationFrame(ciclo);
 // battito verso il programma (solo quando la pagina arriva dal suo server locale): senza battiti il programma si chiude
 if (location.protocol.startsWith("http")) { const batti = () => fetch("/vivo", {cache: "no-store"}).catch(() => {});
   batti(); setInterval(batti, 30000); }

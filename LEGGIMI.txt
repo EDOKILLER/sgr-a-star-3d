@@ -1,4 +1,33 @@
-Sgr A* in 3D - versione 1.6 (22/11/2026)
+Sgr A* in 3D - versione 1.9 (25/11/2026)
+
+Novità della 1.9: il salvaschermo non si chiude più da solo dopo pochi secondi. Mentre la
+finestra di Chromium compare, GNOME conta l'apertura come uso del PC (e il browser genera
+movimenti del mouse finti): per i primi 10 secondi si chiude solo con un tasto o un clic, poi
+anche muovendo il mouse. Nel registro (~/.cache/buco_nero_3d/avvio.log) c'è il motivo di ogni
+chiusura.
+
+Novità della 1.8: il salvaschermo parte anche se un programma chiede a GNOME di restare
+sveglio. Sul PC di Edoardo c'è sempre una richiesta «mutter / idle-inhibit» che non dice da
+chi viene (resta anche chiudendo Claude), e con la 1.7 il salvaschermo non partiva mai. Muovendo
+il mouse si chiude subito. Per tornare al comportamento di prima: BucoNero3D --rispetta-inibizioni
+(e BucoNero3D --ignora-inibizioni per tornare a questo).
+
+Novità della 1.7: salvaschermo e sfondo animato, con una scena semplice (solo Sgr A* con il
+gas che gira, le stelle, le orbite e i nomi; niente pannelli, Terra e confronti) e una
+camera che si muove da sola: gira piano attorno al buco nero e va avanti e indietro tra il
+gas (5 UA) e le orbite delle stelle (6500 UA). Le stelle vanno a 1 mese al secondo, il gas
+alla sua velocità (90 volte il vero).
+  - Salvaschermo (Ubuntu): l'installazione lo avvia a ogni accesso. Chiede a GNOME da quanto
+    non usi mouse e tastiera; dopo qualche minuto (5, o meno se GNOME spegne prima lo
+    schermo; si cambia con «BucoNero3D --minuti 3») apre la scena a schermo intero con un
+    profilo separato di Chromium; al primo movimento del mouse o tasto si chiude. Non parte se
+    un programma (per esempio un video) chiede di restare svegli o se lo schermo è bloccato.
+    In sospensione lo schermo è spento: il salvaschermo si vede prima. Nel menu: «Sgr A* in
+    3D - prova del salvaschermo». Per toglierlo: rm ~/.config/autostart/buconero3d-salvaschermo.desktop
+  - Sfondo animato: la pagina ~/Immagini/Sgr_A_sfondo/sgr_a_sfondo.html (rifatta con
+    «BucoNero3D --esporta-sfondo») da dare a Hidamari («pagina web» come sfondo) su Ubuntu,
+    o a Lively Wallpaper su Windows. Nel modo sfondo: 3000 particelle e 30 immagini al secondo,
+    per consumare poco.
 
 Novità della 1.6: stelle realistiche. Di nessuna stella S esiste una foto (S2 è larga circa
 6 microsecondi d'arco, centinaia di volte meno di quanto distingue GRAVITY): l'aspetto è
