@@ -1,4 +1,11 @@
-Sgr A* in 3D - versione 1.4 (22/11/2026)
+Sgr A* in 3D - versione 1.5 (22/11/2026)
+
+Novità della 1.5: il disco con l'effetto lente ha un orologio suo e gira sempre, 340 volte
+più veloce del vero (il bordo interno fa un giro in circa 6 secondi invece di 33 minuti),
+con strie più marcate e nodi luminosi che si stirano girando; si ferma con la pausa e va
+all'indietro con «Indietro nel tempo». Il gas di Sgr A* ha 7000 particelle (prima 3200),
+più piccole, disegnate come luce che si somma (più veloce); il numero si sceglie in «Mostra»
+(3000, 7000, 15000, 30000: se la scena scatta, sceglierne meno).
 
 Novità della 1.4: «Aspetto del gas» → «disco sottile con effetto lente (come le
 simulazioni NASA)». Ogni pixel segue a ritroso un raggio di luce nel campo del buco nero
@@ -57,7 +64,7 @@ Dati e ipotesi
   - Massa 4,3 milioni di masse solari: Rs = 0,085 UA = 12,7 milioni di km.
   - Ombra (anello dell'EHT) disegnata con raggio 2,6 Rs; con «orizzonte ed ergosfera veri»
     si vedono invece orizzonte di Kerr, ergosfera e orbita stabile più interna.
-  - Gas caldo: 3200 particelle su orbite circolari di Kerr (indicative: la forma vera del
+  - Gas caldo: 7000 particelle su orbite circolari di Kerr (indicative: la forma vera del
     flusso attorno a Sgr A* non è misurata); macchia calda a 8 RG = 4 Rs come i lampi visti
     da GRAVITY nel 2018 (un giro in ~50 minuti), piano del gas e asse di rotazione
     perpendicolari a quell'orbita (inclinazione 160°, quasi di faccia: ipotesi).

@@ -58,7 +58,8 @@ input[type=checkbox]{width:calc(15px*var(--s));height:calc(15px*var(--s));accent
  <label><input type="checkbox" id="m_gas" checked> gas caldo (i puntini arancioni) e macchia calda</label>
  <div class="riga">Aspetto del gas: <select id="aspetto"><option value="gas">gas di Sgr A* (indicativo)</option>
  <option value="disco">disco sottile con effetto lente (come le simulazioni NASA)</option></select></div>
- <div id="nota_disco" class="piccolo" style="display:none">Disco sottile e luminoso come nelle simulazioni (NASA Goddard, 2019): la luce è piegata dalla gravità (si vede anche la parte dietro, sopra e sotto l'ombra), il lato che viene verso di noi è più luminoso. Sgr A* in realtà non ha un disco così: il suo gas è debole e gonfio. Luce piegata come per un buco nero che non ruota.</div>
+ <div class="riga">Particelle del gas: <select id="n_gas"><option>3000</option><option selected>7000</option><option>15000</option><option>30000</option></select></div>
+ <div id="nota_disco" class="piccolo" style="display:none">Disco sottile e luminoso come nelle simulazioni (NASA Goddard, 2019): la luce è piegata dalla gravità (si vede anche la parte dietro, sopra e sotto l'ombra), il lato che viene verso di noi è più luminoso. Sgr A* in realtà non ha un disco così: il suo gas è debole e gonfio. Luce piegata come per un buco nero che non ruota. Il disco gira 340 volte più veloce del vero (il bordo interno fa un giro in circa 6 secondi invece di 33 minuti), qualunque sia la velocità del tempo.</div>
  <label><input type="checkbox" id="m_vero"> orizzonte ed ergosfera veri (senza l'effetto lente)</label>
  <label><input type="checkbox" id="m_conf" checked> confronti (orbita della Terra, Nettuno, giorno-luce)</label>
  <label><input type="checkbox" id="m_terra" checked> direzione della Terra</label>
@@ -135,7 +136,7 @@ const rIsco = a => { const z1 = 1 + Math.cbrt(1 - a * a) * (Math.cbrt(1 + a) + M
   const z2 = Math.sqrt(3 * a * a + z1 * z1); return 3 + z2 - Math.sqrt((3 - z1) * (3 + 2 * z1 - z1 * z2)); };
 const rOrizzonte = a => 1 + Math.sqrt(1 - a * a);   // in RG
 const omega = r => 1 / ((Math.pow(r, 1.5) + spin) * RG_C);   // rad/s, orbita circolare prograda di Kerr
-const N_GAS = 3200;
+let N_GAS = 7000;
 const gas = [];
 function semina() {
   gas.length = 0;
@@ -187,6 +188,10 @@ const pixel = (raggio, z) => raggio * K / z;
 // x'' = -3/2 h^2 x / r^5 in unita' di RG, esatta per le traiettorie spaziali dei fotoni), sulla scheda grafica.
 // Quando il raggio attraversa il piano del disco tra l'orbita stabile piu' interna e 40 RG prende la luce del
 // disco, con l'effetto Doppler relativistico e il redshift gravitazionale; se scende sotto 2 RG e' catturato.
+// il disco ha un orologio suo: gira 340 volte piu' veloce del vero (il bordo interno fa un giro in ~6 s invece
+// di ~33 minuti), qualunque sia la velocita' del tempo scelta per le stelle; si ferma con la pausa
+let tempoDisco = 0;
+const VEL_DISCO = 16;          // unita' GM/c^3 (21 s) per secondo
 const LENTE = (() => {
   const tela = document.createElement("canvas");
   const gl = tela.getContext("webgl", {premultipliedAlpha: true, alpha: true, antialias: false});
@@ -230,9 +235,11 @@ void main(){
         // per non avvolgerlo all'infinito (effetto moire') si mescolano due copie sfasate che ripartono a turno
         float P = 160.0, t1 = mod(tempo, P), t2 = mod(tempo + 0.5 * P, P), w = abs(1.0 - 2.0 * t1 / P);
         float f1 = phi - t1 * om, f2 = phi - t2 * om + 2.1;
-        float s1 = 0.14 * sin(2.0 * f1 + 7.0 * lr) + 0.08 * sin(5.0 * f1 - 13.0 * lr + 1.3) + 0.05 * sin(9.0 * f1 + 23.0 * lr);
-        float s2 = 0.14 * sin(2.0 * f2 + 7.0 * lr) + 0.08 * sin(5.0 * f2 - 13.0 * lr + 1.3) + 0.05 * sin(9.0 * f2 + 23.0 * lr);
-        float strie = 0.76 + mix(s2, s1, w) + 0.05 * sin(28.0 * lr);
+        float s1 = 0.24 * sin(2.0 * f1 + 7.0 * lr) + 0.14 * sin(5.0 * f1 - 13.0 * lr + 1.3) + 0.09 * sin(9.0 * f1 + 23.0 * lr)
+                 + 0.35 * pow(max(0.0, sin(3.0 * f1 + 11.0 * lr + 0.4)), 8.0);
+        float s2 = 0.24 * sin(2.0 * f2 + 7.0 * lr) + 0.14 * sin(5.0 * f2 - 13.0 * lr + 1.3) + 0.09 * sin(9.0 * f2 + 23.0 * lr)
+                 + 0.35 * pow(max(0.0, sin(3.0 * f2 + 11.0 * lr + 0.4)), 8.0);
+        float strie = 0.70 + mix(s2, s1, w) + 0.05 * sin(28.0 * lr);
         float bordo = smoothstep(rin, rin * 1.25, rp) * (1.0 - smoothstep(rout * 0.7, rout, rp));
         float I = pow(rin / rp, 1.8) * strie * bordo * pow(g, 3.0);
         float Tn = clamp(g * pow(rin / rp, 0.5), 0.0, 1.6);
@@ -282,7 +289,7 @@ void main(){
       gl.uniform3fv(U_.C, C); gl.uniform3fv(U_.F, A.f); gl.uniform3fv(U_.R, A.r); gl.uniform3fv(U_.U, A.u);
       gl.uniform3fv(U_.N, DN); gl.uniform3fv(U_.D1, D1); gl.uniform3fv(U_.D2, D2);
       gl.uniform1f(U_.rin, rIsco(spin)); gl.uniform1f(U_.rout, 40);
-      gl.uniform1f(U_.tempo, (tSec / RG_C) % 20000); gl.uniform1f(U_.esposizione, 5.0);
+      gl.uniform1f(U_.tempo, tempoDisco % 20000); gl.uniform1f(U_.esposizione, 5.0);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
       ctx.imageSmoothingEnabled = true;
       ctx.drawImage(tela, x0, y0, x1 - x0, y1 - y0);
@@ -290,6 +297,58 @@ void main(){
     }
   };
 })();
+
+// ---------------------------------------------------------------- gas: disegnato a meta' risoluzione in un buffer
+// (somma della luce di ogni particella, poi una sola immagine): con 7000 particelle e' molto piu' veloce che
+// disegnare 7000 cerchi
+const STRATO = document.createElement("canvas"), SCX = STRATO.getContext("2d");
+let accR = null, accG = null, accB = null, img = null, sw = 0, sh = 0;
+function strato(lista, ri, ombra) {   // ombra = [x, y, raggio] dello schermo: copre le particelle dietro
+  if (!lista.length) return;
+  const w = Math.ceil(W / 2), h = Math.ceil(H / 2);
+  if (w !== sw || h !== sh) { sw = w; sh = h; STRATO.width = w; STRATO.height = h;
+    accR = new Float32Array(w * h); accG = new Float32Array(w * h); accB = new Float32Array(w * h); img = SCX.createImageData(w, h); }
+  let x0 = w, x1 = -1, y0 = h, y1 = -1;
+  const ox = ombra ? ombra[0] / 2 : 0, oy = ombra ? ombra[1] / 2 : 0, or2 = ombra ? (ombra[2] / 2) ** 2 : -1, zb = ombra ? ombra[3] : 0;
+  for (const [q, g] of lista) {
+    const caldo = Math.min(1, ri / g.r);
+    const dietroBH = ombra && q[2] > zb;
+    const rr = Math.min(4 * S, Math.max(0.6 * S, pixel(0.42 * RG * Math.sqrt(g.r / ri), q[2]))) / 2;
+    const vicino = Math.min(1, q[2] / (0.5 * cam.d));
+    const al = Math.min(0.75, 0.10 + 0.6 * Math.pow(caldo, 0.8)) * vicino * vicino;
+    if (al < 0.02) continue;
+    const cr = al * 1.0, cg = al * (110 + 120 * caldo) / 255, cb = al * (40 + 130 * caldo * caldo) / 255;
+    const px = q[0] / 2, py = q[1] / 2, R = rr + 0.5;
+    const ax = Math.max(0, Math.floor(px - R)), bx = Math.min(w - 1, Math.ceil(px + R));
+    const ay = Math.max(0, Math.floor(py - R)), by = Math.min(h - 1, Math.ceil(py + R));
+    if (ax > bx || ay > by) continue;
+    if (ax < x0) x0 = ax; if (bx > x1) x1 = bx; if (ay < y0) y0 = ay; if (by > y1) y1 = by;
+    const R2 = R * R;
+    for (let y = ay; y <= by; y++) for (let x = ax; x <= bx; x++) {
+      const dx = x + 0.5 - px, dy = y + 0.5 - py, k = 1 - (dx * dx + dy * dy) / R2;
+      if (k <= 0) continue;
+      if (dietroBH) { const ex = x + 0.5 - ox, ey = y + 0.5 - oy; if (ex * ex + ey * ey < or2) continue; }
+      const i = y * w + x; accR[i] += cr * k; accG[i] += cg * k; accB[i] += cb * k;
+    }
+  }
+  if (x1 < 0) return;
+  const dati = img.data;
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const i = y * w + x, j = 4 * i;
+    const vr = accR[i] * 1.6, vg = accG[i] * 1.6, vb = accB[i] * 1.6;
+    const r = vr / (1 + vr), g = vg / (1 + vg), b = vb / (1 + vb);
+    const a = Math.max(r, g, b);
+    if (a > 0.002) { dati[j] = 255 * r / a; dati[j + 1] = 255 * g / a; dati[j + 2] = 255 * b / a; dati[j + 3] = 255 * a; }
+    else dati[j + 3] = 0;
+    accR[i] = accG[i] = accB[i] = 0;
+  }
+  SCX.clearRect(0, 0, w, h);
+  SCX.putImageData(img, 0, 0, x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+  cx.imageSmoothingEnabled = true;
+  cx.drawImage(STRATO, 0, 0, w, h, 0, 0, w * 2, h * 2);
+  // pulizia dell'immagine per il prossimo strato
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) dati[4 * (y * w + x) + 3] = 0;
+}
 
 // ---------------------------------------------------------------- disegno
 function cerchio(x, y, r, col) { cx.beginPath(); cx.arc(x, y, Math.max(r, 0.4), 0, 2 * Math.PI); cx.fillStyle = col; cx.fill(); }
@@ -362,21 +421,11 @@ function disegna(dts) {
       const q = proietta(puntoDisco(R_MACCHIA, ph0 - k * 0.035, 0)); if (q) fasciaM.push([q, k]);
     }
   }
-  const disegnaGas = lista => {
-    for (const [q, g] of lista) {
-      const caldo = Math.min(1, ri / g.r);
-      // dimensione limitata e trasparenza vicino alla camera: dentro il gas non si vede una parete di macchie
-      const rr = Math.min(5 * S, Math.max(0.7 * S, pixel(0.55 * RG * Math.sqrt(g.r / ri), q[2])));
-      const vicino = Math.min(1, q[2] / (0.5 * cam.d));
-      const al = Math.min(0.75, 0.10 + 0.6 * Math.pow(caldo, 0.8)) * vicino * vicino;
-      if (al < 0.02) continue;
-      cerchio(q[0], q[1], rr, `rgba(255,${Math.round(110 + 120 * caldo)},${Math.round(40 + 130 * caldo * caldo)},${al})`);
-    }
-  };
+  const disegnaGas = (lista, ombra) => strato(lista, ri, ombra);
   const disegnaMacchia = parte => { for (const [q, k] of fasciaM) if ((q[2] > qBH[2]) === parte) {
     const rr = Math.min(9 * S, Math.max(1.6 * S, pixel(1.1 * RG, q[2]))) * (1 - k / 30);
     cerchio(q[0], q[1], rr, `rgba(255,236,160,${0.9 * (1 - k / 24)})`); } };
-  disegnaGas(dietro); disegnaMacchia(true);
+  disegnaMacchia(true);
   const lenteFatta = disco && LENTE.disegna(cx, tSec);
   if (qBH) {
     const rpx = pixel(RS, qBH[2]);
@@ -405,7 +454,11 @@ function disegna(dts) {
     }
     if (rpx < 2 && !$("m_gas").checked) cerchio(qBH[0], qBH[1], 1.5 * S, "#f3c14b");
   }
-  disegnaGas(davanti); disegnaMacchia(false);
+  if (dietro.length || davanti.length) {
+    const ro = qBH ? ($("m_vero").checked ? pixel(rOrizzonte(spin) * RG, qBH[2]) : pixel(2.6 * RS, qBH[2])) : 0;
+    disegnaGas(dietro.concat(davanti), qBH ? [qBH[0], qBH[1], ro, qBH[2]] : null);
+  }
+  disegnaMacchia(false);
   // stelle
   for (const s of stelle) {
     const {p} = posizione(s, t), q = proietta(p); if (!q) continue;
@@ -558,6 +611,8 @@ $("b_indietro").onclick = () => { verso = -verso; $("b_indietro").classList.togg
 $("b_oggi").onclick = () => { t = anniOra(); };
 $("aspetto").onchange = () => { $("nota_disco").style.display = $("aspetto").value === "disco" ? "" : "none";
   if ($("aspetto").value === "disco" && !LENTE) $("nota_disco").textContent = "Questo computer non ha WebGL: il disco con l'effetto lente non si può disegnare."; };
+$("n_gas").onchange = () => { N_GAS = +$("n_gas").value; semina(); try { localStorage.setItem("sgra3d_gas", $("n_gas").value); } catch (e) {} };
+try { const v = localStorage.getItem("sgra3d_gas"); if (v) { $("n_gas").value = v; N_GAS = +v; } } catch (e) {}
 $("spin").oninput = () => { spin = +$("spin").value; semina(); };
 $("dim").onchange = () => { S = parseInt($("dim").value) / 100; document.documentElement.style.setProperty("--s", S); try { localStorage.setItem("sgra3d_dim", $("dim").value); } catch (e) {} };
 try { const v = localStorage.getItem("sgra3d_dim"); if (v) { $("dim").value = v; S = parseInt(v) / 100; document.documentElement.style.setProperty("--s", S); } } catch (e) {}
@@ -574,6 +629,7 @@ function ciclo(ora) {
   const dt = Math.min(0.1, (ora - ultimo) / 1000); ultimo = ora;
   const dts = inPausa ? 0 : velocita() * dt;
   t += verso * dts / ANNO_S;
+  if (!inPausa) tempoDisco += verso * VEL_DISCO * dt;
   muovi(dt);
   if (segui) cam.T = posizione(stelle.find(x => x.nome === segui), t).p;
   disegna(dts);

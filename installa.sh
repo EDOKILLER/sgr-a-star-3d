@@ -1,5 +1,5 @@
 #!/bin/bash
-# Sgr A* in 3D 1.4 - installazione come script (senza compilare). (c) 2026 Edoardo Battistel
+# Sgr A* in 3D 1.5 - installazione come script (senza compilare). (c) 2026 Edoardo Battistel
 set -e
 QUI="$(cd "$(dirname "$0")" && pwd)"
 DEST="$HOME/.local/share/buco_nero_3d"

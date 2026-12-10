@@ -29,7 +29,7 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
 
 NOME = "Sgr A* in 3D"
-VERSIONE = "1.4"
+VERSIONE = "1.5"
 COPYRIGHT = "© 2026 Edoardo Battistel"
 PORTA = 8793
 FIRMA = b"BucoNero3D"
