@@ -1,4 +1,15 @@
-Sgr A* in 3D - versione 1.5 (22/11/2026)
+Sgr A* in 3D - versione 1.6 (22/11/2026)
+
+Novità della 1.6: stelle realistiche. Di nessuna stella S esiste una foto (S2 è larga circa
+6 microsecondi d'arco, centinaia di volte meno di quanto distingue GRAVITY): l'aspetto è
+calcolato dai parametri misurati negli spettri da Habibi et al. 2017 (ApJ 847, 120) per S1,
+S2, S4, S6, S8, S9, S12 (S2: 28 513 K, 5,5 raggi solari, 13,6 masse solari, 22 000 volte la
+luminosità del Sole, almeno 110 km/s all'equatore); per le altre valori indicativi (stelle B
+24 000 K e 4,5 raggi solari, giganti 3 800 K e 12 raggi solari). Colore del corpo nero alla
+temperatura della stella, raggio vero, bordo più scuro del centro, alone; da lontano un
+puntino più grande per le stelle più luminose. Pulsante «S2 da vicino» (seguendo una stella
+ci si avvicina fino a 0,03 UA). Nel riquadro a destra: temperatura, raggio, massa,
+luminosità, rotazione e distanza sotto cui le maree del buco nero distruggerebbero la stella.
 
 Novità della 1.5: il disco con l'effetto lente ha un orologio suo e gira sempre, 340 volte
 più veloce del vero (il bordo interno fa un giro in circa 6 secondi invece di 33 minuti),
@@ -68,4 +79,4 @@ Dati e ipotesi
     flusso attorno a Sgr A* non è misurata); macchia calda a 8 RG = 4 Rs come i lampi visti
     da GRAVITY nel 2018 (un giro in ~50 minuti), piano del gas e asse di rotazione
     perpendicolari a quell'orbita (inclinazione 160°, quasi di faccia: ipotesi).
-  - Raggi delle stelle indicativi: 7 raggi solari per le stelle B, 15 per le giganti.
+  - Stelle: parametri di Habibi et al. 2017 dove misurati, altrimenti indicativi (vedi 1.6).

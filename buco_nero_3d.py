@@ -29,7 +29,7 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
 
 NOME = "Sgr A* in 3D"
-VERSIONE = "1.5"
+VERSIONE = "1.6"
 COPYRIGHT = "© 2026 Edoardo Battistel"
 PORTA = 8793
 FIRMA = b"BucoNero3D"
@@ -191,6 +191,7 @@ def autotest():
     ok("firma nella pagina", COPYRIGHT in pagina)
     ok("battito verso il programma", "/vivo" in pagina)
     ok("icona nella pagina", 'rel="icon"' in pagina)
+    ok("stelle con i parametri misurati (Habibi 2017)", "S2: [28513, 5.53, 13.6" in pagina and "coloreCorpoNero" in pagina)
     ok("disco con l'effetto lente (WebGL) nella pagina", "gl_FragColor" in pagina and "vistaDisco" in pagina)
     porta = PORTA + 7
     srv = avvia_server(porta)

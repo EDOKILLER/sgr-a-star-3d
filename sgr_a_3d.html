@@ -40,7 +40,7 @@ input[type=checkbox]{width:calc(15px*var(--s));height:calc(15px*var(--s));accent
  <h2>Dove guardare</h2>
  <div class="riga"><button id="b_bh">Buco nero</button><button id="b_s2">Segui S2</button><button id="b_terra">Vista dalla Terra</button></div>
  <div class="riga">Segui: <select id="segui"></select></div>
- <div class="riga"><button id="b_taglio">Disco di taglio</button><button id="b_faccia">Disco di faccia</button></div>
+ <div class="riga"><button id="b_s2vicino">S2 da vicino</button><button id="b_taglio">Disco di taglio</button><button id="b_faccia">Disco di faccia</button></div>
  <div class="riga"><button data-z="1.2">Orizzonte</button><button data-z="15">Disco</button><button data-z="700">Pericentro di S2</button><button data-z="9000">Stelle S</button></div>
  <div class="riga">Ruota: <button data-r="-1,0">◀</button><button data-r="1,0">▶</button><button data-r="0,1">▲</button><button data-r="0,-1">▼</button></div>
  <h2>Tempo</h2>
@@ -63,7 +63,7 @@ input[type=checkbox]{width:calc(15px*var(--s));height:calc(15px*var(--s));accent
  <label><input type="checkbox" id="m_vero"> orizzonte ed ergosfera veri (senza l'effetto lente)</label>
  <label><input type="checkbox" id="m_conf" checked> confronti (orbita della Terra, Nettuno, giorno-luce)</label>
  <label><input type="checkbox" id="m_terra" checked> direzione della Terra</label>
- <div class="piccolo" style="margin-top:calc(8px*var(--s))">Orbite: Gillessen et al. 2017 (39 stelle S). Massa 4,3 milioni di masse solari, distanza 8,28 kpc. La rotazione del buco nero non è misurata: il cursore è un'ipotesi; l'asse è messo perpendicolare all'orbita delle macchie calde viste da GRAVITY nel 2018. La forma del gas caldo è indicativa.</div>
+ <div class="piccolo" style="margin-top:calc(8px*var(--s))">Orbite: Gillessen et al. 2017 (39 stelle S). Temperature, raggi e masse di S1, S2, S4, S6, S8, S9, S12: Habibi et al. 2017 (per le altre valori indicativi); colore del corpo nero alla temperatura della stella. Massa 4,3 milioni di masse solari, distanza 8,28 kpc. La rotazione del buco nero non è misurata: il cursore è un'ipotesi; l'asse è messo perpendicolare all'orbita delle macchie calde viste da GRAVITY nel 2018. La forma del gas caldo è indicativa.</div>
 </div>
 <div id="info"></div>
 <div id="righello"><div id="barra"></div><span id="barra_t"></span></div>
@@ -105,9 +105,32 @@ function versore(r, u, i, Om) {
 const D1 = versore(1, 0, DISCO_I, DISCO_OM), D2 = versore(1, Math.PI / 2, DISCO_I, DISCO_OM), DN = cross(D1, D2);
 
 // ---------------------------------------------------------------- stelle
+// parametri misurati dagli spettri (Habibi et al. 2017, ApJ 847, 120, tabella 2): temperatura (K), raggio (R_sole),
+// massa (M_sole), log L/L_sole, velocita' di rotazione v sin i (km/s). Per le altre stelle valori indicativi.
+const FISICA = {S1: [27450, 5.19, 12.4, 4.19, 150], S2: [28513, 5.53, 13.6, 4.35, 110], S4: [27288, 5.23, 12.2, 4.19, 110],
+  S6: [22932, 4.51, 9.2, 3.85, 170], S8: [28274, 5.11, 13.2, 4.27, 100], S9: [22202, 3.89, 8.2, 3.63, 100],
+  S12: [20882, 4.07, 7.6, 3.56, 150]};
+function fisica(nome, tipo) {
+  const f = FISICA[nome];
+  if (f) return {teff: f[0], raggio: f[1] * R_SOLE, rSole: f[1], massa: f[2], logL: f[3], vrot: f[4], misurata: true};
+  return tipo === "l" ? {teff: 3800, raggio: 12 * R_SOLE, rSole: 12, massa: 1.5, logL: 2.0, vrot: 0, misurata: false}
+                      : {teff: 24000, raggio: 4.5 * R_SOLE, rSole: 4.5, massa: 10, logL: 3.9, vrot: 0, misurata: false};
+}
+// colore di un corpo nero (sRGB), interpolato in log T (valori di M. Charity, "What color is a blackbody?")
+const CN = [[2500, [255, 159, 70]], [3000, [255, 180, 107]], [3500, [255, 196, 137]], [4000, [255, 209, 163]],
+  [5000, [255, 228, 206]], [6000, [255, 243, 239]], [6500, [255, 249, 253]], [8000, [227, 233, 255]],
+  [10000, [204, 219, 255]], [15000, [181, 199, 255]], [20000, [171, 191, 255]], [30000, [159, 180, 255]], [40000, [155, 176, 255]]];
+function coloreCorpoNero(T) {
+  if (T <= CN[0][0]) return CN[0][1];
+  for (let k = 1; k < CN.length; k++) if (T <= CN[k][0]) {
+    const f = Math.log(T / CN[k - 1][0]) / Math.log(CN[k][0] / CN[k - 1][0]);
+    return CN[k - 1][1].map((c, i) => Math.round(c + f * (CN[k][1][i] - c)));
+  }
+  return CN[CN.length - 1][1];
+}
 const stelle = STELLE.map(([nome, a, e, i, Om, w, Tp, P, tipo]) => {
   const s = {nome, a: a * 8280, e, i: i * DEG, Om: Om * DEG, w: w * DEG, Tp, P, tipo,
-             raggio: (tipo === "l" ? 15 : 7) * R_SOLE};   // raggi indicativi: stelle B ~7 R_sole, giganti ~15
+             ...fisica(nome, tipo)};
   s.linea = [];
   for (let k = 0; k <= 720; k++) {
     const nu = -Math.PI + 2 * Math.PI * k / 720;
@@ -459,14 +482,33 @@ function disegna(dts) {
     disegnaGas(dietro.concat(davanti), qBH ? [qBH[0], qBH[1], ro, qBH[2]] : null);
   }
   disegnaMacchia(false);
-  // stelle
+  // stelle: colore del corpo nero alla temperatura misurata, raggio vero, bordo piu' scuro del centro
+  // (oscuramento al bordo I = 1 - 0,6 (1 - mu)), alone quando sono piccole; le piu' luminose un po' piu' grandi
   for (const s of stelle) {
     const {p} = posizione(s, t), q = proietta(p); if (!q) continue;
     const vero = pixel(s.raggio, q[2]);
-    const col = s.tipo === "l" ? "#ffb36b" : "#cfe0ff";
-    const r = Math.max(vero, (s.nome === "S2" ? 3.2 : 2.2) * S);
-    if (vero < 3) { cerchio(q[0], q[1], r * 2.4, s.tipo === "l" ? "rgba(255,170,90,.18)" : "rgba(170,200,255,.18)"); }
-    cerchio(q[0], q[1], r, col);
+    const [cr, cg, cb] = coloreCorpoNero(s.teff);
+    const punto = (1.5 + 0.55 * (s.logL - 2)) * S;                 // dimensione del puntino da lontano
+    if (vero < punto) {
+      const g = cx.createRadialGradient(q[0], q[1], 0, q[0], q[1], punto * 3.2);
+      g.addColorStop(0, `rgba(${cr},${cg},${cb},.55)`); g.addColorStop(1, `rgba(${cr},${cg},${cb},0)`);
+      cx.fillStyle = g; cx.beginPath(); cx.arc(q[0], q[1], punto * 3.2, 0, 2 * Math.PI); cx.fill();
+      cerchio(q[0], q[1], punto * 0.8, `rgb(${Math.min(255, cr + 40)},${Math.min(255, cg + 40)},${Math.min(255, cb + 20)})`);
+    } else {
+      // alone (luce diffusa) e disco della stella con l'oscuramento al bordo
+      const al = cx.createRadialGradient(q[0], q[1], vero, q[0], q[1], vero * 1.35);
+      al.addColorStop(0, `rgba(${cr},${cg},${cb},.35)`); al.addColorStop(1, `rgba(${cr},${cg},${cb},0)`);
+      cx.fillStyle = al; cx.beginPath(); cx.arc(q[0], q[1], vero * 1.35, 0, 2 * Math.PI); cx.fill();
+      const d = cx.createRadialGradient(q[0], q[1], 0, q[0], q[1], vero);
+      for (const m of [0, 0.5, 0.75, 0.9, 0.97, 1]) {               // m = distanza dal centro / raggio
+        const mu = Math.sqrt(Math.max(0, 1 - m * m)), I = 1 - 0.6 * (1 - mu);
+        const k = 0.55 + 0.45 * I, bianco = 0.35 * I * I;
+        d.addColorStop(m, `rgb(${Math.round(Math.min(255, (cr * (1 - bianco) + 255 * bianco) * k))},` +
+          `${Math.round(Math.min(255, (cg * (1 - bianco) + 255 * bianco) * k))},${Math.round(Math.min(255, (cb * (1 - bianco) + 255 * bianco) * k))})`);
+      }
+      cx.fillStyle = d; cx.beginPath(); cx.arc(q[0], q[1], vero, 0, 2 * Math.PI); cx.fill();
+    }
+    const r = Math.max(vero, punto);
     if ($("m_nomi").checked && q[0] > -50 && q[0] < W + 50) scritta(s.nome, q[0] + r + 4 * S, q[1] - r - 2 * S, s.nome === "S2" ? "#8fc0ff" : "#b9b7b0", 11);
   }
   if (qBH && $("m_nomi").checked) { const rb = $("m_vero").checked ? pixel(RS, qBH[2]) * 1.05 : pixel(2.6 * RS, qBH[2]) * 1.5;
@@ -502,9 +544,16 @@ function aggiornaTesti() {
   const s = stelle.find(x => x.nome === (segui || "S2"));
   if (s) {
     const {r} = posizione(s, t);
+    // distanza sotto la quale le maree del buco nero la farebbero a pezzi: r_t ~ R (M_bh / m)^(1/3)
+    const rMarea = s.raggio * Math.cbrt(MASSA / s.massa);
+    const giroSu = s.vrot ? 2 * Math.PI * s.rSole * 695700 / s.vrot / 86400 : 0;
     h += `<b>${s.nome}</b> (${s.tipo === "l" ? "gigante rossa" : "stella giovane di tipo B"})<br>dal buco nero: ${distanzaTesto(r)}<br>` +
       `velocità: ${numero(velocitaKms(s, r))} km/s (${virg(velocitaKms(s, r) / 2997.92458, 2)} % della luce)<br>` +
-      `un giro: ${virg(s.P, 1)} anni; prossimo pericentro: ${virg(prossimoPericentro(s, t), 2)}`;
+      `un giro: ${virg(s.P, 1)} anni; prossimo pericentro: ${virg(prossimoPericentro(s, t), 2)}<br>` +
+      `${s.misurata ? "misurata" : "valori indicativi"}: ${numero(s.teff)} K, ${virg(s.rSole, 1)} raggi solari ` +
+      `(${numero(s.raggio * UA_KM / 1e6)} milioni di km), ${virg(s.massa, 1)} masse solari, ${numero(Math.pow(10, s.logL))} volte il Sole` +
+      (giroSu ? `; gira su sé stessa ad almeno ${numero(s.vrot)} km/s all'equatore (un giro in al più ${virg(giroSu, 1)} giorni)` : "") +
+      `<br>le maree del buco nero la distruggerebbero sotto ${distanzaTesto(rMarea)}`;
   }
   $("info").innerHTML = h;
   // righello
@@ -565,7 +614,8 @@ cv.addEventListener("dblclick", e => {
   segui = meglio.nome; $("segui").value = meglio.nome;
   if (meglio.nome) cam.d = Math.min(cam.d, 300);
 });
-const minD = () => 0.12, maxD = () => 80000;
+const minD = () => segui ? 0.03 : 0.12, maxD = () => 80000;   // seguendo una stella ci si puo' avvicinare di piu'
+
 let pt = new Map(), pinch = 0;
 cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); pt.set(e.pointerId, [e.clientX, e.clientY]); cv.classList.add("trascina"); });
 cv.addEventListener("pointerup", e => { pt.delete(e.pointerId); pinch = 0; if (!pt.size) cv.classList.remove("trascina"); });
@@ -592,6 +642,7 @@ function vistaDisco(alt) {
   const e = $("vel"); if (+e.value > 3) { e.value = 3; }
 }
 $("b_taglio").onclick = () => vistaDisco(6 * DEG);
+$("b_s2vicino").onclick = () => { segui = "S2"; $("segui").value = "S2"; cam.roll = 0; cam.d = 0.12; };
 $("b_faccia").onclick = () => vistaDisco(80 * DEG);
 $("b_bh").onclick = () => { segui = ""; $("segui").value = ""; cam.T = [0, 0, 0]; if (norm(A.C) < cam.d * 0.9) cam.d = Math.max(minD(), norm(A.C)); };
 $("b_s2").onclick = () => { segui = "S2"; $("segui").value = "S2"; cam.d = Math.min(cam.d, 300); };
