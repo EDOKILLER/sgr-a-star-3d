@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<title>Sgr A* in 3D – il buco nero al centro della Galassia</title>
+<style>
+:root{--s:1.5;--bg:#05060c;--ink:#f2f1ec;--ink2:#b9b7b0;--muted:#8a8984;--gold:#f3c14b;--pan:rgba(16,18,30,.88)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"DejaVu Sans",system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+canvas.trascina{cursor:grabbing}
+#pannello{position:fixed;left:calc(10px*var(--s));top:calc(10px*var(--s));width:calc(290px*var(--s));max-height:calc(100% - 20px*var(--s));overflow:auto;
+ background:var(--pan);border:1px solid #2b2e40;border-radius:calc(8px*var(--s));padding:calc(10px*var(--s));font-size:calc(12px*var(--s));line-height:1.35}
+#pannello h1{font-size:calc(15px*var(--s));margin:0 0 calc(6px*var(--s));color:var(--gold)}
+#pannello h2{font-size:calc(12.5px*var(--s));margin:calc(10px*var(--s)) 0 calc(4px*var(--s));color:var(--ink)}
+.riga{display:flex;gap:calc(5px*var(--s));flex-wrap:wrap;align-items:center;margin:calc(4px*var(--s)) 0}
+button,select{font:inherit;color:var(--ink);background:#22263a;border:1px solid #3a3f5c;border-radius:calc(5px*var(--s));padding:calc(4px*var(--s)) calc(8px*var(--s));cursor:pointer}
+button:hover{background:#2e3350}button.attivo{background:#5a4510;border-color:var(--gold)}
+input[type=range]{width:100%;accent-color:var(--gold);height:calc(18px*var(--s))}
+label{display:flex;gap:calc(6px*var(--s));align-items:center;cursor:pointer}
+input[type=checkbox]{width:calc(15px*var(--s));height:calc(15px*var(--s));accent-color:var(--gold)}
+.piccolo{color:var(--ink2);font-size:calc(11px*var(--s))}
+#info{position:fixed;right:calc(10px*var(--s));top:calc(10px*var(--s));width:calc(300px*var(--s));background:var(--pan);border:1px solid #2b2e40;
+ border-radius:calc(8px*var(--s));padding:calc(10px*var(--s));font-size:calc(12px*var(--s));line-height:1.4}
+#info b{color:var(--gold)}
+#righello{position:fixed;left:50%;bottom:calc(14px*var(--s));transform:translateX(-50%);text-align:center;font-size:calc(12px*var(--s));color:var(--ink)}
+#barra{height:calc(4px*var(--s));background:var(--ink);margin:0 auto calc(4px*var(--s))}
+#firma{position:fixed;right:calc(10px*var(--s));bottom:calc(8px*var(--s));font-size:calc(10.5px*var(--s));color:var(--muted)}
+#nascondi{position:fixed;left:calc(10px*var(--s));bottom:calc(10px*var(--s))}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="pannello">
+ <h1>Sgr A* in 3D</h1>
+ <div class="piccolo">Tutto in scala vera. Trascina per ruotare, rotellina (o pizzico) per avvicinarti, frecce o W A S D per spostarti (Maiuscolo = più veloce).</div>
+ <div class="riga">Testo: <select id="dim"><option>100 %</option><option>125 %</option><option selected>150 %</option><option>175 %</option><option>200 %</option></select></div>
+ <h2>Dove guardare</h2>
+ <div class="riga"><button id="b_bh">Buco nero</button><button id="b_s2">Segui S2</button><button id="b_terra">Vista dalla Terra</button></div>
+ <div class="riga">Segui: <select id="segui"></select></div>
+ <div class="riga"><button data-z="1.2">Orizzonte</button><button data-z="15">Disco</button><button data-z="700">Pericentro di S2</button><button data-z="9000">Stelle S</button></div>
+ <div class="riga">Ruota: <button data-r="-1,0">◀</button><button data-r="1,0">▶</button><button data-r="0,1">▲</button><button data-r="0,-1">▼</button></div>
+ <h2>Tempo</h2>
+ <div id="data" style="font-size:calc(14px*var(--s));color:var(--gold)">–</div>
+ <input type="range" id="vel" min="0" max="10" step="1" value="8">
+ <div class="riga"><span id="vel_t" class="piccolo"></span></div>
+ <div class="riga"><button id="b_pausa">Pausa</button><button id="b_indietro">Indietro nel tempo</button><button id="b_oggi">Oggi</button></div>
+ <h2>Rotazione del buco nero (ipotesi)</h2>
+ <input type="range" id="spin" min="0" max="0.99" step="0.01" value="0.5">
+ <div id="spin_t" class="piccolo"></div>
+ <h2>Mostra</h2>
+ <label><input type="checkbox" id="m_orbite" checked> orbite delle stelle</label>
+ <label><input type="checkbox" id="m_nomi" checked> nomi</label>
+ <label><input type="checkbox" id="m_gas" checked> gas caldo e macchia calda</label>
+ <label><input type="checkbox" id="m_vero"> orizzonte ed ergosfera veri (senza l'effetto lente)</label>
+ <label><input type="checkbox" id="m_conf" checked> confronti (orbita della Terra, Nettuno, giorno-luce)</label>
+ <label><input type="checkbox" id="m_terra" checked> direzione della Terra</label>
+ <div class="piccolo" style="margin-top:calc(8px*var(--s))">Orbite: Gillessen et al. 2017 (39 stelle S). Massa 4,3 milioni di masse solari, distanza 8,28 kpc. La rotazione del buco nero non è misurata: il cursore è un'ipotesi; l'asse è messo perpendicolare all'orbita delle macchie calde viste da GRAVITY nel 2018. La forma del gas caldo è indicativa.</div>
+</div>
+<div id="info"></div>
+<div id="righello"><div id="barra"></div><span id="barra_t"></span></div>
+<button id="nascondi">Nascondi i pannelli</button>
+<div id="firma">© 2026 Edoardo Battistel</div>
+<script>
+const STELLE=[["S1",0.595,0.556,119.14,342.04,122.3,2001.8,166.0,"e"],["S2",0.1255,0.8839,134.18,226.94,65.51,2002.33,16.0,"e"],["S4",0.357,0.3905,80.33,258.84,290.8,1957.4,77.0,"e"],["S6",0.6574,0.84,87.24,85.07,116.23,2108.61,192.0,"e"],["S8",0.4047,0.8031,74.37,315.43,346.7,1983.64,92.9,"e"],["S9",0.2724,0.644,82.41,156.6,150.6,1976.71,51.3,"e"],["S12",0.2987,0.8883,33.56,230.1,317.9,1995.59,58.9,"e"],["S13",0.2641,0.425,24.7,74.5,245.2,2004.86,49.0,"e"],["S14",0.2863,0.9761,100.59,226.38,334.59,2000.12,55.3,"e"],["S17",0.3559,0.397,96.83,191.62,326.0,1991.19,76.6,"l"],["S18",0.2379,0.471,110.67,49.11,349.46,1993.86,41.9,"e"],["S19",0.52,0.75,71.96,344.6,155.2,2005.39,135.0,"e"],["S21",0.219,0.764,58.8,259.64,166.4,2027.4,37.0,"l"],["S22",1.31,0.449,105.76,291.7,95.0,1996.9,540.0,"e"],["S23",0.253,0.56,48.0,249.0,39.0,2024.7,45.8,"e"],["S24",0.944,0.897,103.67,7.93,290.0,2024.5,331.0,"l"],["S29",0.428,0.728,105.8,161.96,346.5,2025.96,101.0,"e"],["S31",0.449,0.5497,109.03,137.16,308.0,2018.07,108.0,"e"],["S33",0.657,0.608,60.5,100.1,303.7,1928.0,192.0,"e"],["S38",0.1416,0.8201,171.1,101.06,17.99,2003.19,19.2,"l"],["S39",0.37,0.9236,89.36,159.03,23.3,2000.06,81.1,""],["S42",0.95,0.567,67.16,196.14,35.8,2008.24,335.0,"e"],["S54",1.2,0.893,62.2,288.35,140.8,2004.46,477.0,"e"],["S55",0.1078,0.7209,150.1,325.5,331.5,2009.34,12.8,""],["S60",0.3877,0.7179,126.87,170.54,29.37,2023.89,87.1,"e"],["S66",1.502,0.128,128.5,92.3,134.0,1771.0,664.0,"e"],["S67",1.126,0.293,136.0,96.5,213.5,1705.0,431.0,"e"],["S71",0.973,0.899,74.0,35.16,337.8,1695.0,346.0,"e"],["S83",1.49,0.365,127.2,87.7,203.6,2046.8,656.0,"e"],["S85",4.6,0.78,84.78,107.36,156.3,1930.2,3580.0,"l"],["S87",2.74,0.224,119.54,106.32,336.1,611.0,1640.0,"e"],["S89",1.081,0.639,87.61,238.99,126.4,1783.0,406.0,"l"],["S91",1.917,0.303,114.49,105.35,356.4,1108.0,958.0,"e"],["S96",1.499,0.174,126.36,115.66,233.6,1646.0,662.0,"e"],["S97",2.32,0.35,113.0,113.2,28.0,2132.0,1270.0,"e"],["S145",1.12,0.5,83.7,263.92,185.0,1808.0,426.0,"l"],["S175",0.414,0.9867,88.53,326.83,68.52,2009.51,96.2,"e"],["R34",1.81,0.641,136.0,330.0,57.0,1522.0,877.0,"e"],["R44",3.9,0.27,131.0,80.5,217.0,1963.0,2730.0,"e"]];
+"use strict";
+// ---------------------------------------------------------------- costanti (unita': UA, anni, secondi)
+const MASSA = 4.3e6;                        // masse solari
+const RS = 0.08495;                         // raggio di Schwarzschild in UA (2GM/c^2)
+const RG = RS / 2;                          // GM/c^2
+const RG_C = RG * 1.495979e11 / 2.99792458e8; // GM/c^3 in secondi (~21 s)
+const R0_UA = 8280 * 206264.806 / 206264.806 * 1; // UA per arcsec a 8,28 kpc = 8280
+const UA_KM = 1.495979e8, ANNO_S = 31557600, GIORNO_LUCE = 173.14;
+const R_SOLE = 0.00465;
+const DEG = Math.PI / 180;
+// asse del gas e della rotazione: perpendicolare all'orbita delle macchie calde (GRAVITY 2018, quasi di faccia)
+const DISCO_I = 160 * DEG, DISCO_OM = 160 * DEG;
+
+const $ = id => document.getElementById(id);
+const cv = $("c"), cx = cv.getContext("2d");
+let W = 0, H = 0, DPR = 1, S = 1.5;
+
+// ---------------------------------------------------------------- vettori
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const norm = a => Math.hypot(a[0], a[1], a[2]);
+
+// coordinate: [nord, est, lontano dalla Terra] (come negli articoli sulle stelle S)
+function versore(r, u, i, Om) {
+  return [r * (Math.cos(Om) * Math.cos(u) - Math.sin(Om) * Math.sin(u) * Math.cos(i)),
+          r * (Math.sin(Om) * Math.cos(u) + Math.cos(Om) * Math.sin(u) * Math.cos(i)),
+          r * Math.sin(u) * Math.sin(i)];
+}
+const D1 = versore(1, 0, DISCO_I, DISCO_OM), D2 = versore(1, Math.PI / 2, DISCO_I, DISCO_OM), DN = cross(D1, D2);
+
+// ---------------------------------------------------------------- stelle
+const stelle = STELLE.map(([nome, a, e, i, Om, w, Tp, P, tipo]) => {
+  const s = {nome, a: a * 8280, e, i: i * DEG, Om: Om * DEG, w: w * DEG, Tp, P, tipo,
+             raggio: (tipo === "l" ? 15 : 7) * R_SOLE};   // raggi indicativi: stelle B ~7 R_sole, giganti ~15
+  s.linea = [];
+  for (let k = 0; k <= 720; k++) {
+    const nu = -Math.PI + 2 * Math.PI * k / 720;
+    const r = s.a * (1 - e * e) / (1 + e * Math.cos(nu));
+    s.linea.push(versore(r, s.w + nu, s.i, s.Om));
+  }
+  return s;
+});
+function posizione(s, t) {
+  const M = 2 * Math.PI * (((t - s.Tp) / s.P) % 1);
+  let E = s.e > 0.8 ? Math.PI : M;
+  for (let k = 0; k < 40; k++) {
+    const d = (E - s.e * Math.sin(E) - M) / (1 - s.e * Math.cos(E));
+    E -= d; if (Math.abs(d) < 1e-12) break;
+  }
+  const nu = 2 * Math.atan2(Math.sqrt(1 + s.e) * Math.sin(E / 2), Math.sqrt(1 - s.e) * Math.cos(E / 2));
+  const r = s.a * (1 - s.e * Math.cos(E));
+  return {p: versore(r, s.w + nu, s.i, s.Om), r};
+}
+const velocitaKms = (s, r) => Math.sqrt(4 * Math.PI ** 2 * (s.a ** 3 / s.P ** 2) * (2 / r - 1 / s.a)) * 4.74047;
+function prossimoPericentro(s, t) { let k = Math.ceil((t - s.Tp) / s.P); return s.Tp + k * s.P; }
+
+// ---------------------------------------------------------------- gas caldo (indicativo)
+let spin = 0.5;
+const rIsco = a => { const z1 = 1 + Math.cbrt(1 - a * a) * (Math.cbrt(1 + a) + Math.cbrt(1 - a));
+  const z2 = Math.sqrt(3 * a * a + z1 * z1); return 3 + z2 - Math.sqrt((3 - z1) * (3 + 2 * z1 - z1 * z2)); };
+const rOrizzonte = a => 1 + Math.sqrt(1 - a * a);   // in RG
+const omega = r => 1 / ((Math.pow(r, 1.5) + spin) * RG_C);   // rad/s, orbita circolare prograda di Kerr
+const N_GAS = 3200;
+const gas = [];
+function semina() {
+  gas.length = 0;
+  const ri = rIsco(spin);
+  for (let k = 0; k < N_GAS; k++) {
+    const u = Math.random();
+    const r = ri * Math.pow(60 / ri, u * u);              // piu' fitto all'interno
+    gas.push({r, phi: Math.random() * 2 * Math.PI, h: r * 0.32 * gauss(), t: Math.random()});
+  }
+}
+function gauss() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+const puntoDisco = (r, phi, h) => add(add(mul(D1, r * RG * Math.cos(phi)), mul(D2, r * RG * Math.sin(phi))), mul(DN, h * RG));
+const R_MACCHIA = 8;   // RG: le macchie calde di GRAVITY 2018 (7-10 RG, ~45 minuti)
+
+// ---------------------------------------------------------------- tempo
+const anniOra = () => 1970 + Date.now() / (365.25 * 86400000);
+let t = anniOra(), inPausa = false, verso = 1;
+const VEL = [[0.1, "0,1 secondi al secondo (rallentato)"], [1, "tempo vero (1 secondo al secondo)"], [10, "10 secondi al secondo"],
+  [60, "1 minuto al secondo"], [600, "10 minuti al secondo"], [3600, "1 ora al secondo"], [86400, "1 giorno al secondo"],
+  [604800, "1 settimana al secondo"], [2629800, "1 mese al secondo"], [31557600, "1 anno al secondo"], [126230400, "4 anni al secondo"]];
+const velocita = () => VEL[+$("vel").value][0];
+
+// ---------------------------------------------------------------- camera
+const FOV = 50 * DEG;
+const F0 = [0, 0, 1], U0 = [1, 0, 0], R00 = cross(U0, F0);   // dalla Terra: nord in alto, est a sinistra
+let cam = {T: [0, 0, 0], d: 9000, yaw: 0.35, pitch: 0.25};
+let segui = "";
+function assi() {
+  const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+  const f = add(mul(add(mul(F0, cy), mul(R00, sy)), cp), mul(U0, sp));
+  const r = add(mul(F0, -sy), mul(R00, cy));
+  const u = cross(f, r);
+  return {f, r, u, C: sub(cam.T, mul(f, cam.d))};
+}
+let A = assi(), K = 1;
+function proietta(p) {
+  const q = sub(p, A.C), z = dot(q, A.f);
+  if (z <= cam.d * 1e-4) return null;
+  return [W / 2 + dot(q, A.r) * K / z, H / 2 - dot(q, A.u) * K / z, z];
+}
+const pixel = (raggio, z) => raggio * K / z;
+
+// ---------------------------------------------------------------- disegno
+function cerchio(x, y, r, col) { cx.beginPath(); cx.arc(x, y, Math.max(r, 0.4), 0, 2 * Math.PI); cx.fillStyle = col; cx.fill(); }
+function linea3d(pts, col, lw, chiusa, tratteggio) {
+  cx.beginPath(); let su = false;
+  for (const p of pts) {
+    const q = proietta(p);
+    if (!q || Math.abs(q[0]) > 1e6 || Math.abs(q[1]) > 1e6) { su = false; continue; }
+    if (su) cx.lineTo(q[0], q[1]); else { cx.moveTo(q[0], q[1]); su = true; }
+  }
+  cx.strokeStyle = col; cx.lineWidth = lw; cx.setLineDash(tratteggio || []); cx.stroke(); cx.setLineDash([]);
+}
+function scritta(txt, x, y, col, dim, allinea) {
+  cx.font = `${(dim || 12) * S}px "DejaVu Sans", system-ui, sans-serif`; cx.fillStyle = col;
+  cx.textAlign = allinea || "left"; cx.textBaseline = "middle"; cx.fillText(txt, x, y);
+}
+function anelloCielo(r) { const pts = []; for (let k = 0; k <= 180; k++) { const a = 2 * Math.PI * k / 180; pts.push([r * Math.cos(a), r * Math.sin(a), 0]); } return pts; }
+const ANELLI = [[1, "orbita della Terra (1 UA)", "#7fb3ff"], [30.07, "orbita di Nettuno (30 UA)", "#cfcfcf"],
+                [GIORNO_LUCE, "1 giorno-luce (173 UA)", "#9a9890"], [7 * GIORNO_LUCE, "1 settimana-luce", "#77756f"]].map(
+  ([r, n, c]) => ({r, n, c, pts: anelloCielo(r)}));
+const STELLE_FONDO = Array.from({length: 900}, () => { const z = 2 * Math.random() - 1, a = 2 * Math.PI * Math.random();
+  const s = Math.sqrt(1 - z * z); return {v: [s * Math.cos(a), s * Math.sin(a), z], b: Math.random()}; });
+
+function disegna(dts) {
+  A = assi(); K = (H / 2) / Math.tan(FOV / 2);
+  cx.fillStyle = "#05060c"; cx.fillRect(0, 0, W, H);
+  // cielo di fondo (solo direzione)
+  for (const s of STELLE_FONDO) {
+    const z = dot(s.v, A.f); if (z <= 0.05) continue;
+    const x = W / 2 + dot(s.v, A.r) * K / z, y = H / 2 - dot(s.v, A.u) * K / z;
+    if (x < 0 || y < 0 || x > W || y > H) continue;
+    cerchio(x, y, 0.6 * S, `rgba(220,225,255,${0.15 + 0.35 * s.b})`);
+  }
+  const conf = $("m_conf").checked;
+  if (conf) for (const a of ANELLI) {
+    linea3d(a.pts, a.c, 1 * S, true, [5 * S, 5 * S]);
+    const q2 = proietta([a.r * 0.7071, -a.r * 0.7071, 0]);
+    if (q2 && q2[0] > 0 && q2[0] < W && q2[1] > 0 && q2[1] < H && pixel(a.r, q2[2]) > 25 && pixel(a.r, q2[2]) < 4 * W)
+      scritta(a.n, q2[0] + 6 * S, q2[1], a.c, 11);
+  }
+  if ($("m_terra").checked) {
+    const L = Math.max(cam.d * 0.6, 3 * RS);
+    linea3d([[0, 0, 0], [0, 0, -L]], "#7fb3ff", 1.5 * S, false, [2 * S, 4 * S]);
+    const q = proietta([0, 0, -L * 0.45]); if (q) scritta("verso la Terra (27 000 anni luce)", q[0] + 6 * S, q[1] + 10 * S, "#7fb3ff", 11);
+  }
+  // orbite
+  if ($("m_orbite").checked) for (const s of stelle) {
+    const k = Math.min(1, Math.max(0.35, Math.log10(cam.d / 20) / 2.5));   // da vicino le orbite delle altre stelle si attenuano
+    const col = s.nome === "S2" ? "rgba(90,160,255,.85)" : s.tipo === "l" ? `rgba(255,170,90,${0.35 * k})` : `rgba(150,190,255,${0.32 * k})`;
+    linea3d(s.linea, col, (s.nome === segui ? 2.2 : s.nome === "S2" ? 1.6 : 1) * S);
+  }
+  // buco nero, gas e macchia calda: prima quello dietro, poi il buco nero, poi quello davanti
+  const qBH = proietta([0, 0, 0]);
+  const davanti = [], dietro = [];
+  const ri = rIsco(spin);
+  if ($("m_gas").checked && qBH && pixel(60 * RG, qBH[2]) > 1.5) {
+    for (const g of gas) {
+      const w = omega(g.r) * dts * verso;
+      g.phi = Math.abs(w) > 6 ? Math.random() * 2 * Math.PI : g.phi + w;
+      const q = proietta(puntoDisco(g.r, g.phi, g.h)); if (!q) continue;
+      (q[2] > qBH[2] ? dietro : davanti).push([q, g]);
+    }
+  }
+  const tSec = (t - 2000) * ANNO_S;
+  const fasciaM = [];
+  if ($("m_gas").checked && qBH) {
+    const ph0 = omega(R_MACCHIA) * tSec;
+    for (let k = 0; k < 24; k++) {
+      const q = proietta(puntoDisco(R_MACCHIA, ph0 - k * 0.035, 0)); if (q) fasciaM.push([q, k]);
+    }
+  }
+  const disegnaGas = lista => {
+    for (const [q, g] of lista) {
+      const caldo = Math.min(1, ri / g.r);
+      // dimensione limitata e trasparenza vicino alla camera: dentro il gas non si vede una parete di macchie
+      const rr = Math.min(5 * S, Math.max(0.7 * S, pixel(0.55 * RG * Math.sqrt(g.r / ri), q[2])));
+      const vicino = Math.min(1, q[2] / (0.5 * cam.d));
+      const al = Math.min(0.75, 0.10 + 0.6 * Math.pow(caldo, 0.8)) * vicino * vicino;
+      if (al < 0.02) continue;
+      cerchio(q[0], q[1], rr, `rgba(255,${Math.round(110 + 120 * caldo)},${Math.round(40 + 130 * caldo * caldo)},${al})`);
+    }
+  };
+  const disegnaMacchia = parte => { for (const [q, k] of fasciaM) if ((q[2] > qBH[2]) === parte) {
+    const rr = Math.min(9 * S, Math.max(1.6 * S, pixel(1.1 * RG, q[2]))) * (1 - k / 30);
+    cerchio(q[0], q[1], rr, `rgba(255,236,160,${0.9 * (1 - k / 24)})`); } };
+  disegnaGas(dietro); disegnaMacchia(true);
+  if (qBH) {
+    const rpx = pixel(RS, qBH[2]);
+    if ($("m_vero").checked) {
+      cerchio(qBH[0], qBH[1], Math.max(pixel(rOrizzonte(spin) * RG, qBH[2]), 1.2 * S), "#000");
+      cx.strokeStyle = "#8a8984"; cx.lineWidth = 1; cx.beginPath();
+      cx.arc(qBH[0], qBH[1], Math.max(pixel(rOrizzonte(spin) * RG, qBH[2]), 1.2 * S), 0, 2 * Math.PI); cx.stroke();
+      // ergosfera: r_E(theta) = RG (1 + sqrt(1 - a^2 cos^2 theta)); due meridiani e l'equatore
+      for (const fase of [0, Math.PI / 2]) {
+        const pts = [];
+        for (let k = 0; k <= 120; k++) { const th = 2 * Math.PI * k / 120, rE = RG * (1 + Math.sqrt(1 - spin * spin * Math.cos(th) ** 2));
+          const e = add(mul(D1, Math.cos(fase)), mul(D2, Math.sin(fase)));
+          pts.push(add(mul(DN, rE * Math.cos(th)), mul(e, rE * Math.sin(th)))); }
+        linea3d(pts, "rgba(243,193,75,.8)", 1 * S, true, [3 * S, 3 * S]);
+      }
+      const isco = []; for (let k = 0; k <= 120; k++) isco.push(puntoDisco(ri, 2 * Math.PI * k / 120, 0));
+      linea3d(isco, "rgba(120,220,170,.9)", 1.2 * S, true, [6 * S, 4 * S]);
+    } else {
+      // ombra come la vede un osservatore lontano (raggio ~5,2 RG = 2,6 RS) con l'anello di fotoni
+      const ro = Math.max(pixel(2.6 * RS, qBH[2]), 1.5 * S);
+      const gr = cx.createRadialGradient(qBH[0], qBH[1], ro * 0.98, qBH[0], qBH[1], ro * 1.5);
+      gr.addColorStop(0, "rgba(255,210,130,.95)"); gr.addColorStop(0.12, "rgba(255,150,60,.55)"); gr.addColorStop(1, "rgba(255,120,40,0)");
+      cx.fillStyle = gr; cx.beginPath(); cx.arc(qBH[0], qBH[1], ro * 1.5, 0, 2 * Math.PI); cx.fill();
+      cerchio(qBH[0], qBH[1], ro, "#000");
+    }
+    if (rpx < 2 && !$("m_gas").checked) cerchio(qBH[0], qBH[1], 1.5 * S, "#f3c14b");
+  }
+  disegnaGas(davanti); disegnaMacchia(false);
+  // stelle
+  for (const s of stelle) {
+    const {p} = posizione(s, t), q = proietta(p); if (!q) continue;
+    const vero = pixel(s.raggio, q[2]);
+    const col = s.tipo === "l" ? "#ffb36b" : "#cfe0ff";
+    const r = Math.max(vero, (s.nome === "S2" ? 3.2 : 2.2) * S);
+    if (vero < 3) { cerchio(q[0], q[1], r * 2.4, s.tipo === "l" ? "rgba(255,170,90,.18)" : "rgba(170,200,255,.18)"); }
+    cerchio(q[0], q[1], r, col);
+    if ($("m_nomi").checked && q[0] > -50 && q[0] < W + 50) scritta(s.nome, q[0] + r + 4 * S, q[1] - r - 2 * S, s.nome === "S2" ? "#8fc0ff" : "#b9b7b0", 11);
+  }
+  if (qBH && $("m_nomi").checked) { const rb = $("m_vero").checked ? pixel(RS, qBH[2]) * 1.05 : pixel(2.6 * RS, qBH[2]) * 1.5;
+    if (rb < W / 3) scritta("Sgr A*", qBH[0] + Math.max(rb, 6 * S) + 4 * S, qBH[1] + 12 * S, "#f3c14b", 12); }
+}
+
+// ---------------------------------------------------------------- testi
+const virg = (x, n) => x.toFixed(n).replace(".", ",");
+function numero(x) {
+  if (x >= 1e4) return Math.round(x).toLocaleString("it-IT");
+  if (x >= 100) return virg(x, 0); if (x >= 10) return virg(x, 1); if (x >= 1) return virg(x, 2); return virg(x, 3);
+}
+function distanzaTesto(ua) {
+  const rs = ua / RS, luce = ua * 499.005;   // secondi-luce
+  const lt = luce < 120 ? `${numero(luce)} secondi-luce` : luce < 7200 ? `${numero(luce / 60)} minuti-luce` :
+             luce < 172800 ? `${numero(luce / 3600)} ore-luce` : `${numero(luce / 86400)} giorni-luce`;
+  return `${numero(ua)} UA = ${numero(rs)} Rs (${lt})`;
+}
+function aggiornaTesti() {
+  const ms = (t - 1970) * 365.25 * 86400000;
+  const dt = new Date(ms);
+  $("data").textContent = isFinite(ms) && Math.abs(t - 2000) < 270000 ? dt.toLocaleString("it-IT", {day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit"}) : `anno ${virg(t, 1)}`;
+  $("vel_t").textContent = (inPausa ? "in pausa – " : "") + VEL[+$("vel").value][1] + (verso < 0 ? ", all'indietro" : "");
+  const ri = rIsco(spin);
+  $("spin_t").textContent = `a = ${virg(spin, 2)} (0 = fermo, 1 = massimo). Orizzonte ${virg(rOrizzonte(spin) / 2, 2)} Rs, ` +
+    `orbita stabile più interna ${virg(ri / 2, 2)} Rs, ergosfera all'equatore 1 Rs. Il gas a 4 Rs fa un giro in ${numero(2 * Math.PI / omega(8) / 60)} minuti.`;
+  let h = `<b>Distanza dal buco nero</b><br>${distanzaTesto(norm(A.C))}<br>`;
+  const largo = 2 * cam.d * Math.tan(FOV / 2) * W / H;
+  h += `<b>Larghezza della vista</b><br>${distanzaTesto(largo)}<br>`;
+  const s = stelle.find(x => x.nome === (segui || "S2"));
+  if (s) {
+    const {r} = posizione(s, t);
+    h += `<b>${s.nome}</b> (${s.tipo === "l" ? "gigante rossa" : "stella giovane di tipo B"})<br>dal buco nero: ${distanzaTesto(r)}<br>` +
+      `velocità: ${numero(velocitaKms(s, r))} km/s (${virg(velocitaKms(s, r) / 2997.92458, 2)} % della luce)<br>` +
+      `un giro: ${virg(s.P, 1)} anni; prossimo pericentro: ${virg(prossimoPericentro(s, t), 2)}`;
+  }
+  $("info").innerHTML = h;
+  // righello
+  const uaPx = 2 * cam.d * Math.tan(FOV / 2) / H, obiettivo = 160 * S * uaPx;
+  const e = Math.pow(10, Math.floor(Math.log10(obiettivo))); let v = e;
+  for (const m of [1, 2, 5, 10]) if (m * e <= obiettivo) v = m * e;
+  $("barra").style.width = `${v / uaPx}px`;
+  const km = v * UA_KM;
+  $("barra_t").textContent = v < 1 ? `${numero(v)} UA = ${numero(km / 1e6)} milioni di km = ${numero(v / RS)} Rs (alla distanza del punto guardato)` :
+    `${numero(v)} UA = ${numero(v / RS)} Rs (alla distanza del punto guardato)`;
+}
+
+// ---------------------------------------------------------------- comandi
+const tasti = new Set();
+addEventListener("keydown", e => { if (e.target.tagName === "SELECT") return; tasti.add(e.key.toLowerCase()); if (e.key.startsWith("Arrow")) e.preventDefault(); });
+addEventListener("keyup", e => tasti.delete(e.key.toLowerCase()));
+function muovi(dt) {
+  let av = 0, la = 0;
+  if (tasti.has("arrowup") || tasti.has("w")) av += 1;
+  if (tasti.has("arrowdown") || tasti.has("s")) av -= 1;
+  if (tasti.has("arrowleft") || tasti.has("a")) la -= 1;
+  if (tasti.has("arrowright") || tasti.has("d")) la += 1;
+  if (!av && !la) return;
+  if (segui) { cam.T = posizione(stelle.find(x => x.nome === segui), t).p; segui = ""; $("segui").value = ""; }
+  const v = cam.d * (tasti.has("shift") ? 2.5 : 0.6) * dt;
+  // avanti = verso il punto guardato: ci si avvicina (la distanza cala) e il punto si sposta in avanti
+  if (av) { const passo = av * v; if (av > 0 && cam.d > minD() * 1.05) cam.d = Math.max(minD(), cam.d - passo * 0.5);
+    cam.T = add(cam.T, mul(A.f, passo * 0.5)); }
+  if (la) cam.T = add(cam.T, mul(A.r, la * v));
+}
+const minD = () => 0.12, maxD = () => 80000;
+let pt = new Map(), pinch = 0;
+cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); pt.set(e.pointerId, [e.clientX, e.clientY]); cv.classList.add("trascina"); });
+cv.addEventListener("pointerup", e => { pt.delete(e.pointerId); pinch = 0; if (!pt.size) cv.classList.remove("trascina"); });
+cv.addEventListener("pointercancel", e => { pt.delete(e.pointerId); pinch = 0; });
+cv.addEventListener("pointermove", e => {
+  if (!pt.has(e.pointerId)) return;
+  const [x0, y0] = pt.get(e.pointerId); pt.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pt.size === 1) { cam.yaw += (e.clientX - x0) * 0.005; cam.pitch = Math.max(-1.55, Math.min(1.55, cam.pitch + (e.clientY - y0) * 0.005)); }
+  else if (pt.size === 2) { const [a, b] = [...pt.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    if (pinch) zoom(pinch / d); pinch = d; }
+});
+cv.addEventListener("wheel", e => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0015)); }, {passive: false});
+function zoom(f) { cam.d = Math.max(minD(), Math.min(maxD(), cam.d * f)); }
+$("b_bh").onclick = () => { segui = ""; $("segui").value = ""; cam.T = [0, 0, 0]; };
+$("b_s2").onclick = () => { segui = "S2"; $("segui").value = "S2"; cam.d = Math.min(cam.d, 300); };
+$("b_terra").onclick = () => { cam.yaw = 0; cam.pitch = 0; };
+document.querySelectorAll("[data-z]").forEach(b => b.onclick = () => { segui = ""; $("segui").value = ""; cam.T = [0, 0, 0]; cam.d = +b.dataset.z; });
+document.querySelectorAll("[data-r]").forEach(b => { let tm = null;
+  const giro = () => { const [y, p] = b.dataset.r.split(",").map(Number); cam.yaw += y * 0.06; cam.pitch = Math.max(-1.55, Math.min(1.55, cam.pitch + p * 0.06)); };
+  b.onpointerdown = () => { giro(); tm = setInterval(giro, 40); }; b.onpointerup = b.onpointerleave = () => clearInterval(tm); });
+const sel = $("segui"); sel.innerHTML = `<option value="">nessuna stella</option>` + stelle.map(s => `<option>${s.nome}</option>`).join("");
+sel.onchange = () => { segui = sel.value; if (segui) cam.d = Math.min(cam.d, 300); };
+$("b_pausa").onclick = () => { inPausa = !inPausa; $("b_pausa").textContent = inPausa ? "Riprendi" : "Pausa"; $("b_pausa").classList.toggle("attivo", inPausa); };
+$("b_indietro").onclick = () => { verso = -verso; $("b_indietro").classList.toggle("attivo", verso < 0); };
+$("b_oggi").onclick = () => { t = anniOra(); };
+$("spin").oninput = () => { spin = +$("spin").value; semina(); };
+$("dim").onchange = () => { S = parseInt($("dim").value) / 100; document.documentElement.style.setProperty("--s", S); try { localStorage.setItem("sgra3d_dim", $("dim").value); } catch (e) {} };
+try { const v = localStorage.getItem("sgra3d_dim"); if (v) { $("dim").value = v; S = parseInt(v) / 100; document.documentElement.style.setProperty("--s", S); } } catch (e) {}
+$("nascondi").onclick = () => { const vis = $("pannello").style.display !== "none";
+  for (const id of ["pannello", "info"]) $(id).style.display = vis ? "none" : ""; $("nascondi").textContent = vis ? "Mostra i pannelli" : "Nascondi i pannelli"; };
+
+function dimensiona() { DPR = window.devicePixelRatio || 1; W = innerWidth; H = innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0); }
+addEventListener("resize", dimensiona);
+
+// ---------------------------------------------------------------- ciclo
+let ultimo = performance.now(), conta = 0;
+function ciclo(ora) {
+  const dt = Math.min(0.1, (ora - ultimo) / 1000); ultimo = ora;
+  const dts = inPausa ? 0 : velocita() * dt;
+  t += verso * dts / ANNO_S;
+  muovi(dt);
+  if (segui) cam.T = posizione(stelle.find(x => x.nome === segui), t).p;
+  disegna(dts);
+  if (++conta % 6 === 0) aggiornaTesti();
+  requestAnimationFrame(ciclo);
+}
+dimensiona(); semina(); aggiornaTesti(); requestAnimationFrame(ciclo);
+// battito verso il programma (solo quando la pagina arriva dal suo server locale): senza battiti il programma si chiude
+if (location.protocol.startsWith("http")) { const batti = () => fetch("/vivo", {cache: "no-store"}).catch(() => {});
+  batti(); setInterval(batti, 30000); }
+</script>
+</body>
+</html>

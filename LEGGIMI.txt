@@ -1,0 +1,39 @@
+Sgr A* in 3D - versione 1.0 (22/11/2026)
+© 2026 Edoardo Battistel
+
+Programma a sé: il buco nero al centro della Galassia in 3D, tutto in scala vera.
+Funziona senza Internet. Apre la scena 3D in una finestra del browser (una finestra
+senza barre se c'è Chrome o Chromium, se no una scheda del browser predefinito),
+servita da un piccolo server locale (127.0.0.1:8793). Se il programma è già aperto,
+un nuovo avvio riapre solo la finestra. Si chiude da solo 3 minuti dopo che si è chiusa
+la pagina. Messaggi in ~/.cache/buco_nero_3d/avvio.log.
+
+Installazione
+  bash crea_eseguibile_ubuntu.sh    autotest, compilazione, autotest dell'eseguibile,
+                                    installazione (menu, Scrivania, comando BucoNero3D)
+  bash installa.sh                  installa come script (senza compilare)
+  BucoNero3D --esporta <cartella>   copia la pagina da sola (si apre con un doppio clic)
+  BucoNero3D --autotest             prova
+
+Comandi
+  - trascinare con il mouse: ruotare; rotellina (o pizzico): avvicinarsi e allontanarsi,
+    dall'orizzonte (0,12 UA) a 80 000 UA;
+  - frecce o W A S D: spostarsi (avanti/indietro, sinistra/destra), Maiuscolo = più veloce;
+  - pulsanti: «Buco nero», «Segui S2», «Vista dalla Terra», salti di scala (Orizzonte, Disco,
+    Pericentro di S2, Stelle S), rotazione a pulsanti, menu «Segui» per ogni stella;
+  - tempo: da 0,1 secondi al secondo a 4 anni al secondo, pausa, all'indietro, «Oggi»;
+  - rotazione del buco nero (ipotesi, non misurata): cambia orizzonte, orbita stabile più
+    interna e velocità del gas.
+
+Dati e ipotesi
+  - 39 orbite di stelle S (37 «S» e 2 «R»): Gillessen et al. 2017 (VizieR J/ApJ/837/30, table3), distanza
+    8,28 kpc; posizioni nel sistema nord / est / lontano dalla Terra (le velocità di S2
+    tornano con le misure: +4016 km/s il 2018,2, −1833 km/s il 2018,6).
+  - Massa 4,3 milioni di masse solari: Rs = 0,085 UA = 12,7 milioni di km.
+  - Ombra (anello dell'EHT) disegnata con raggio 2,6 Rs; con «orizzonte ed ergosfera veri»
+    si vedono invece orizzonte di Kerr, ergosfera e orbita stabile più interna.
+  - Gas caldo: 3200 particelle su orbite circolari di Kerr (indicative: la forma vera del
+    flusso attorno a Sgr A* non è misurata); macchia calda a 8 RG = 4 Rs come i lampi visti
+    da GRAVITY nel 2018 (un giro in ~50 minuti), piano del gas e asse di rotazione
+    perpendicolari a quell'orbita (inclinazione 160°, quasi di faccia: ipotesi).
+  - Raggi delle stelle indicativi: 7 raggi solari per le stelle B, 15 per le giganti.
