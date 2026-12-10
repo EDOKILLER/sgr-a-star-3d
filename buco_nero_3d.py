@@ -37,7 +37,7 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
 
 NOME = "Sgr A* in 3D"
-VERSIONE = "1.8"
+VERSIONE = "1.9"
 COPYRIGHT = "© 2026 Edoardo Battistel"
 PORTA = 8793
 FIRMA = b"BucoNero3D"
@@ -348,11 +348,18 @@ def salvaschermo(subito=False):
                     if proc is None and subito:
                         return 1
             else:
-                attivo = idle is not None and idle < 2500 and time.time() - inizio > 4
-                if esci_richiesto.is_set() or attivo or schermo_bloccato() or proc.poll() is not None:
+                # mentre la finestra compare GNOME conta l'apertura come attivita': per i primi 10 secondi si
+                # guarda solo la pagina (tasti e clic), poi anche i movimenti del mouse visti da GNOME
+                aperto_da = time.time() - inizio
+                attivo = idle is not None and idle < 2500 and aperto_da > 10
+                motivo = ("tasto o clic nella pagina" if esci_richiesto.is_set() else
+                          f"mouse o tastiera (inattivo da {idle} ms)" if attivo else
+                          "schermo bloccato" if schermo_bloccato() else
+                          f"il browser si e' chiuso da solo (codice {proc.poll()})" if proc.poll() is not None else "")
+                if motivo:
                     chiudi_schermo_intero(proc, prof)
                     proc = None
-                    log("salvaschermo chiuso")
+                    log(f"salvaschermo chiuso dopo {aperto_da:.0f} s: {motivo}")
                     if subito:
                         return 0
             time.sleep(1 if proc else 3)

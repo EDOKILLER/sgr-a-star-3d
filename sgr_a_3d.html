@@ -723,12 +723,12 @@ if (QUIETO) {
   document.body.style.cursor = "none"; cv.style.cursor = "none";
 }
 if (MODO === "salvaschermo") {
-  // al primo movimento vero del mouse o tasto: avvisa il programma, che chiude la finestra
-  let mosso = 0, pronto = false, chiuso = false;
+  // tasti e clic: avvisa il programma, che chiude la finestra. I movimenti del mouse li guarda il programma
+  // (da GNOME): il browser ne genera di finti quando la finestra compare sotto il puntatore
+  let pronto = false, chiuso = false;
   setTimeout(() => { pronto = true; }, 1500);
   const esci = () => { if (!pronto || chiuso) return; chiuso = true;
     fetch("/esci", {cache: "no-store"}).catch(() => {}); try { window.close(); } catch (e) {} };
-  addEventListener("pointermove", e => { mosso += Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0); if (mosso > 12) esci(); });
   for (const ev of ["keydown", "pointerdown", "wheel", "touchstart"]) addEventListener(ev, esci, {passive: true});
 }
 dimensiona(); semina(); if (!QUIETO) aggiornaTesti(); requestAnimationFrame(ciclo);

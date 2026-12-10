@@ -1,4 +1,10 @@
-Sgr A* in 3D - versione 1.8 (25/11/2026)
+Sgr A* in 3D - versione 1.9 (25/11/2026)
+
+Novità della 1.9: il salvaschermo non si chiude più da solo dopo pochi secondi. Mentre la
+finestra di Chromium compare, GNOME conta l'apertura come uso del PC (e il browser genera
+movimenti del mouse finti): per i primi 10 secondi si chiude solo con un tasto o un clic, poi
+anche muovendo il mouse. Nel registro (~/.cache/buco_nero_3d/avvio.log) c'è il motivo di ogni
+chiusura.
 
 Novità della 1.8: il salvaschermo parte anche se un programma chiede a GNOME di restare
 sveglio. Sul PC di Edoardo c'è sempre una richiesta «mutter / idle-inhibit» che non dice da
