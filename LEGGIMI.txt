@@ -1,4 +1,9 @@
-Sgr A* in 3D - versione 1.2 (22/11/2026)
+Sgr A* in 3D - versione 1.3 (22/11/2026)
+
+Novità della 1.3: pulsanti «« Più lento» e «Più veloce »» (anche tasti + e −, barra
+spaziatrice = pausa) e velocità fino a 10, 25 e 100 anni al secondo (a 100 anni al secondo
+S2 fa un giro in 0,16 secondi, S1 in 1,7). Sotto il cursore: quanto ci mette S2 a fare un
+giro alla velocità scelta. Nel menu «Mostra» si spiega che i puntini arancioni sono il gas.
 
 Novità della 1.2: girando la vista l'oggetto guardato resta al centro. Le frecce su/giù
 ora avvicinano e allontanano dal punto guardato (prima spostavano anche il centro della
@@ -32,7 +37,7 @@ Comandi
     Maiuscolo = più veloce; doppio clic su un oggetto: ruotarci intorno;
   - pulsanti: «Buco nero», «Segui S2», «Vista dalla Terra», salti di scala (Orizzonte, Disco,
     Pericentro di S2, Stelle S), rotazione a pulsanti, menu «Segui» per ogni stella;
-  - tempo: da 0,1 secondi al secondo a 4 anni al secondo, pausa, all'indietro, «Oggi»;
+  - tempo: da 0,1 secondi al secondo a 100 anni al secondo, pausa, all'indietro, «Oggi»;
   - rotazione del buco nero (ipotesi, non misurata): cambia orizzonte, orbita stabile più
     interna e velocità del gas.
 

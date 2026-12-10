@@ -35,7 +35,7 @@ input[type=checkbox]{width:calc(15px*var(--s));height:calc(15px*var(--s));accent
 <canvas id="c"></canvas>
 <div id="pannello">
  <h1>Sgr A* in 3D</h1>
- <div class="piccolo">Tutto in scala vera. Trascina per ruotare attorno al punto guardato, rotellina (o pizzico) o frecce su/giù per avvicinarti, frecce sinistra/destra per spostarti di lato (Maiuscolo = più veloce). Doppio clic su Sgr A* o su una stella: ci si gira intorno.</div>
+ <div class="piccolo">Tutto in scala vera. Trascina per ruotare attorno al punto guardato, rotellina (o pizzico) o frecce su/giù per avvicinarti, frecce sinistra/destra per spostarti di lato (Maiuscolo = più veloce). Doppio clic su Sgr A* o su una stella: ci si gira intorno. Tasti + e − cambiano la velocità del tempo, la barra spaziatrice mette in pausa.</div>
  <div class="riga">Testo: <select id="dim"><option>100 %</option><option>125 %</option><option selected>150 %</option><option>175 %</option><option>200 %</option></select></div>
  <h2>Dove guardare</h2>
  <div class="riga"><button id="b_bh">Buco nero</button><button id="b_s2">Segui S2</button><button id="b_terra">Vista dalla Terra</button></div>
@@ -44,8 +44,9 @@ input[type=checkbox]{width:calc(15px*var(--s));height:calc(15px*var(--s));accent
  <div class="riga">Ruota: <button data-r="-1,0">◀</button><button data-r="1,0">▶</button><button data-r="0,1">▲</button><button data-r="0,-1">▼</button></div>
  <h2>Tempo</h2>
  <div id="data" style="font-size:calc(14px*var(--s));color:var(--gold)">–</div>
- <input type="range" id="vel" min="0" max="10" step="1" value="8">
+ <input type="range" id="vel" min="0" max="13" step="1" value="8">
  <div class="riga"><span id="vel_t" class="piccolo"></span></div>
+ <div class="riga"><button id="b_lento">« Più lento</button><button id="b_veloce">Più veloce »</button></div>
  <div class="riga"><button id="b_pausa">Pausa</button><button id="b_indietro">Indietro nel tempo</button><button id="b_oggi">Oggi</button></div>
  <h2>Rotazione del buco nero (ipotesi)</h2>
  <input type="range" id="spin" min="0" max="0.99" step="0.01" value="0.5">
@@ -53,7 +54,7 @@ input[type=checkbox]{width:calc(15px*var(--s));height:calc(15px*var(--s));accent
  <h2>Mostra</h2>
  <label><input type="checkbox" id="m_orbite" checked> orbite delle stelle</label>
  <label><input type="checkbox" id="m_nomi" checked> nomi</label>
- <label><input type="checkbox" id="m_gas" checked> gas caldo e macchia calda</label>
+ <label><input type="checkbox" id="m_gas" checked> gas caldo (i puntini arancioni) e macchia calda</label>
  <label><input type="checkbox" id="m_vero"> orizzonte ed ergosfera veri (senza l'effetto lente)</label>
  <label><input type="checkbox" id="m_conf" checked> confronti (orbita della Terra, Nettuno, giorno-luce)</label>
  <label><input type="checkbox" id="m_terra" checked> direzione della Terra</label>
@@ -151,7 +152,8 @@ const anniOra = () => 1970 + Date.now() / (365.25 * 86400000);
 let t = anniOra(), inPausa = false, verso = 1;
 const VEL = [[0.1, "0,1 secondi al secondo (rallentato)"], [1, "tempo vero (1 secondo al secondo)"], [10, "10 secondi al secondo"],
   [60, "1 minuto al secondo"], [600, "10 minuti al secondo"], [3600, "1 ora al secondo"], [86400, "1 giorno al secondo"],
-  [604800, "1 settimana al secondo"], [2629800, "1 mese al secondo"], [31557600, "1 anno al secondo"], [126230400, "4 anni al secondo"]];
+  [604800, "1 settimana al secondo"], [2629800, "1 mese al secondo"], [31557600, "1 anno al secondo"], [126230400, "4 anni al secondo"],
+  [315576000, "10 anni al secondo"], [788940000, "25 anni al secondo"], [3155760000, "100 anni al secondo"]];
 const velocita = () => VEL[+$("vel").value][0];
 
 // ---------------------------------------------------------------- camera
@@ -316,7 +318,10 @@ function aggiornaTesti() {
   const ms = (t - 1970) * 365.25 * 86400000;
   const dt = new Date(ms);
   $("data").textContent = isFinite(ms) && Math.abs(t - 2000) < 270000 ? dt.toLocaleString("it-IT", {day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit"}) : `anno ${virg(t, 1)}`;
-  $("vel_t").textContent = (inPausa ? "in pausa – " : "") + VEL[+$("vel").value][1] + (verso < 0 ? ", all'indietro" : "");
+  const vt = velocita(), giroS2 = 16.0 * ANNO_S / vt;
+  $("vel_t").textContent = (inPausa ? "in pausa – " : "") + VEL[+$("vel").value][1] + (verso < 0 ? ", all'indietro" : "") +
+    (giroS2 < 3600 ? ` – S2 fa un giro in ${numero(giroS2)} secondi` : "") +
+    (vt <= 600 ? ` – il gas a 4 Rs fa un giro in ${numero(2 * Math.PI / omega(8) / vt)} secondi` : "");
   const ri = rIsco(spin);
   $("spin_t").textContent = `a = ${virg(spin, 2)} (0 = fermo, 1 = massimo). Orizzonte ${virg(rOrizzonte(spin) / 2, 2)} Rs, ` +
     `orbita stabile più interna ${virg(ri / 2, 2)} Rs, ergosfera all'equatore 1 Rs. Il gas a 4 Rs fa un giro in ${numero(2 * Math.PI / omega(8) / 60)} minuti.`;
@@ -412,6 +417,10 @@ document.querySelectorAll("[data-r]").forEach(b => { let tm = null;
   b.onpointerdown = () => { giro(); tm = setInterval(giro, 40); }; b.onpointerup = b.onpointerleave = () => clearInterval(tm); });
 const sel = $("segui"); sel.innerHTML = `<option value="">nessuna stella</option>` + stelle.map(s => `<option>${s.nome}</option>`).join("");
 sel.onchange = () => { segui = sel.value; if (segui) cam.d = Math.min(cam.d, 300); };
+const cambiaVel = k => { const e = $("vel"); e.value = Math.max(0, Math.min(VEL.length - 1, +e.value + k)); aggiornaTesti(); };
+$("b_veloce").onclick = () => cambiaVel(1); $("b_lento").onclick = () => cambiaVel(-1);
+addEventListener("keydown", e => { if (e.target.tagName === "SELECT") return;
+  if (e.key === "+" || e.key === "=") cambiaVel(1); if (e.key === "-") cambiaVel(-1); if (e.key === " ") { e.preventDefault(); $("b_pausa").click(); } });
 $("b_pausa").onclick = () => { inPausa = !inPausa; $("b_pausa").textContent = inPausa ? "Riprendi" : "Pausa"; $("b_pausa").classList.toggle("attivo", inPausa); };
 $("b_indietro").onclick = () => { verso = -verso; $("b_indietro").classList.toggle("attivo", verso < 0); };
 $("b_oggi").onclick = () => { t = anniOra(); };
