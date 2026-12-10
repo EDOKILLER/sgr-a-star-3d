@@ -40,6 +40,7 @@ input[type=checkbox]{width:calc(15px*var(--s));height:calc(15px*var(--s));accent
  <h2>Dove guardare</h2>
  <div class="riga"><button id="b_bh">Buco nero</button><button id="b_s2">Segui S2</button><button id="b_terra">Vista dalla Terra</button></div>
  <div class="riga">Segui: <select id="segui"></select></div>
+ <div class="riga"><button id="b_taglio">Disco di taglio</button><button id="b_faccia">Disco di faccia</button></div>
  <div class="riga"><button data-z="1.2">Orizzonte</button><button data-z="15">Disco</button><button data-z="700">Pericentro di S2</button><button data-z="9000">Stelle S</button></div>
  <div class="riga">Ruota: <button data-r="-1,0">◀</button><button data-r="1,0">▶</button><button data-r="0,1">▲</button><button data-r="0,-1">▼</button></div>
  <h2>Tempo</h2>
@@ -55,6 +56,9 @@ input[type=checkbox]{width:calc(15px*var(--s));height:calc(15px*var(--s));accent
  <label><input type="checkbox" id="m_orbite" checked> orbite delle stelle</label>
  <label><input type="checkbox" id="m_nomi" checked> nomi</label>
  <label><input type="checkbox" id="m_gas" checked> gas caldo (i puntini arancioni) e macchia calda</label>
+ <div class="riga">Aspetto del gas: <select id="aspetto"><option value="gas">gas di Sgr A* (indicativo)</option>
+ <option value="disco">disco sottile con effetto lente (come le simulazioni NASA)</option></select></div>
+ <div id="nota_disco" class="piccolo" style="display:none">Disco sottile e luminoso come nelle simulazioni (NASA Goddard, 2019): la luce è piegata dalla gravità (si vede anche la parte dietro, sopra e sotto l'ombra), il lato che viene verso di noi è più luminoso. Sgr A* in realtà non ha un disco così: il suo gas è debole e gonfio. Luce piegata come per un buco nero che non ruota.</div>
  <label><input type="checkbox" id="m_vero"> orizzonte ed ergosfera veri (senza l'effetto lente)</label>
  <label><input type="checkbox" id="m_conf" checked> confronti (orbita della Terra, Nettuno, giorno-luce)</label>
  <label><input type="checkbox" id="m_terra" checked> direzione della Terra</label>
@@ -159,13 +163,15 @@ const velocita = () => VEL[+$("vel").value][0];
 // ---------------------------------------------------------------- camera
 const FOV = 50 * DEG;
 const F0 = [0, 0, 1], U0 = [1, 0, 0], R00 = cross(U0, F0);   // dalla Terra: nord in alto, est a sinistra
-let cam = {T: [0, 0, 0], d: 9000, yaw: 0.35, pitch: 0.25};
+let cam = {T: [0, 0, 0], d: 9000, yaw: 0.35, pitch: 0.25, roll: 0};
 let segui = "";
 function assi() {
   const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
   const f = add(mul(add(mul(F0, cy), mul(R00, sy)), cp), mul(U0, sp));
-  const r = add(mul(F0, -sy), mul(R00, cy));
-  const u = cross(f, r);
+  const r0 = add(mul(F0, -sy), mul(R00, cy));
+  const u0 = cross(f, r0);
+  const cr = Math.cos(cam.roll), sr = Math.sin(cam.roll);       // rollio: solo per le viste del disco
+  const r = add(mul(r0, cr), mul(u0, sr)), u = add(mul(r0, -sr), mul(u0, cr));
   return {f, r, u, C: sub(cam.T, mul(f, cam.d))};
 }
 let A = assi(), K = 1;
@@ -175,6 +181,115 @@ function proietta(p) {
   return [W / 2 + dot(q, A.r) * K / z, H / 2 - dot(q, A.u) * K / z, z];
 }
 const pixel = (raggio, z) => raggio * K / z;
+
+// ---------------------------------------------------------------- disco sottile con effetto lente (1.4)
+// Ogni pixel segue a ritroso un raggio di luce nel campo di un buco nero di Schwarzschild (equazione
+// x'' = -3/2 h^2 x / r^5 in unita' di RG, esatta per le traiettorie spaziali dei fotoni), sulla scheda grafica.
+// Quando il raggio attraversa il piano del disco tra l'orbita stabile piu' interna e 40 RG prende la luce del
+// disco, con l'effetto Doppler relativistico e il redshift gravitazionale; se scende sotto 2 RG e' catturato.
+const LENTE = (() => {
+  const tela = document.createElement("canvas");
+  const gl = tela.getContext("webgl", {premultipliedAlpha: true, alpha: true, antialias: false});
+  if (!gl) return null;
+  const vs = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
+  const fs = `precision highp float;
+uniform vec2 dimTela; uniform vec4 rett; uniform vec2 centro; uniform float K;
+uniform vec3 C, F, R, U, N, D1, D2; uniform float rin, rout, tempo, esposizione;
+void main(){
+  vec2 fc = gl_FragCoord.xy;
+  float sx = rett.x + fc.x / dimTela.x * rett.z;
+  float sy = rett.y + (1.0 - fc.y / dimTela.y) * rett.w;
+  vec3 v = normalize(F + (sx - centro.x) / K * R - (sy - centro.y) / K * U);
+  vec3 x = C;
+  vec3 hv = cross(x, v); float h2 = dot(hv, hv);
+  float rFar = max(1.3 * length(C), 60.0);
+  vec3 col = vec3(0.0); float al = 0.0; bool preso = false;
+  for (int i = 0; i < 420; i++) {
+    float r = length(x);
+    if (r < 2.0) { preso = true; break; }
+    if (r > rFar && dot(x, v) > 0.0) break;
+    float dt = clamp(0.07 * r, 0.015, 0.25 * rFar);
+    vec3 a = -1.5 * h2 * x / pow(r, 5.0);
+    vec3 xn = x + v * dt + 0.5 * a * dt * dt;
+    float rn = length(xn);
+    vec3 an = -1.5 * h2 * xn / pow(max(rn, 1.0), 5.0);
+    vec3 vn = v + 0.5 * (a + an) * dt;
+    float s0 = dot(x, N), s1 = dot(xn, N);
+    if (s0 * s1 < 0.0 && al < 0.98) {
+      float tt = s0 / (s0 - s1);
+      vec3 p = mix(x, xn, tt); float rp = length(p);
+      if (rp > rin && rp < rout) {
+        float phi = atan(dot(p, D2), dot(p, D1));
+        vec3 eph = normalize(cross(N, p));
+        float beta = min(0.95, 1.0 / sqrt(max(rp - 2.0, 0.05)));
+        float gam = 1.0 / sqrt(1.0 - beta * beta);
+        vec3 k = -normalize(mix(v, vn, tt));                 // direzione del fotone vero, verso l'osservatore
+        float g = sqrt(max(1.0 - 2.0 / rp, 0.0)) / (gam * (1.0 - beta * dot(eph, k)));
+        float lr = log(rp), om = pow(rp, -1.5);
+        // strie stirate dalla rotazione differenziale. Il disegno ruota alla velocita' vera di ogni anello, ma
+        // per non avvolgerlo all'infinito (effetto moire') si mescolano due copie sfasate che ripartono a turno
+        float P = 160.0, t1 = mod(tempo, P), t2 = mod(tempo + 0.5 * P, P), w = abs(1.0 - 2.0 * t1 / P);
+        float f1 = phi - t1 * om, f2 = phi - t2 * om + 2.1;
+        float s1 = 0.14 * sin(2.0 * f1 + 7.0 * lr) + 0.08 * sin(5.0 * f1 - 13.0 * lr + 1.3) + 0.05 * sin(9.0 * f1 + 23.0 * lr);
+        float s2 = 0.14 * sin(2.0 * f2 + 7.0 * lr) + 0.08 * sin(5.0 * f2 - 13.0 * lr + 1.3) + 0.05 * sin(9.0 * f2 + 23.0 * lr);
+        float strie = 0.76 + mix(s2, s1, w) + 0.05 * sin(28.0 * lr);
+        float bordo = smoothstep(rin, rin * 1.25, rp) * (1.0 - smoothstep(rout * 0.7, rout, rp));
+        float I = pow(rin / rp, 1.8) * strie * bordo * pow(g, 3.0);
+        float Tn = clamp(g * pow(rin / rp, 0.5), 0.0, 1.6);
+        vec3 c = vec3(1.0, 0.26 + 0.42 * Tn, 0.04 + 0.30 * Tn * Tn) * I * esposizione;
+        c = 1.0 - exp(-c);
+        float ad = clamp(2.5 * I * esposizione, 0.0, 0.96) * bordo;   // le parti deboli lasciano vedere le stelle
+        col += (1.0 - al) * ad * c; al += (1.0 - al) * ad;
+      }
+    }
+    x = xn; v = vn;
+  }
+  if (preso) { al = 1.0; }
+  gl_FragColor = vec4(col, al);
+}`;
+  const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(s)); return null; } return s; };
+  const prog = gl.createProgram(), a = sh(gl.VERTEX_SHADER, vs), b = sh(gl.FRAGMENT_SHADER, fs);
+  if (!a || !b) return null;
+  gl.attachShader(prog, a); gl.attachShader(prog, b); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+  gl.useProgram(prog);
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+  const lp = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
+  const u = n => gl.getUniformLocation(prog, n);
+  const U_ = {}; for (const n of ["dimTela", "rett", "centro", "K", "C", "F", "R", "U", "N", "D1", "D2", "rin", "rout", "tempo", "esposizione"]) U_[n] = u(n);
+  return {
+    // disegna sul canvas 2D il buco nero con il disco visto da vicino; false se e' troppo lontano o piccolo
+    disegna(ctx, tSec) {
+      const qBH = proietta([0, 0, 0]);
+      const dist = norm(A.C) / RG;
+      if (!qBH || dist > 6000) return false;
+      const rpx = pixel(45 * RG, qBH[2]) * 1.6;
+      if (rpx < 3) return false;
+      let x0 = Math.max(0, qBH[0] - rpx), y0 = Math.max(0, qBH[1] - rpx);
+      let x1 = Math.min(W, qBH[0] + rpx), y1 = Math.min(H, qBH[1] + rpx);
+      if (dist < 120) { x0 = 0; y0 = 0; x1 = W; y1 = H; }      // da vicino il disco puo' riempire lo schermo
+      if (x1 - x0 < 2 || y1 - y0 < 2) return false;
+      const fatt = Math.min(0.55, 720 / (x1 - x0), 420 / (y1 - y0)) * DPR;
+      const tw = Math.max(8, Math.round((x1 - x0) * fatt)), th = Math.max(8, Math.round((y1 - y0) * fatt));
+      if (tela.width !== tw || tela.height !== th) { tela.width = tw; tela.height = th; }
+      gl.viewport(0, 0, tw, th);
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      const C = mul(A.C, 1 / RG);
+      gl.uniform2f(U_.dimTela, tw, th); gl.uniform4f(U_.rett, x0, y0, x1 - x0, y1 - y0);
+      gl.uniform2f(U_.centro, W / 2, H / 2); gl.uniform1f(U_.K, K);
+      gl.uniform3fv(U_.C, C); gl.uniform3fv(U_.F, A.f); gl.uniform3fv(U_.R, A.r); gl.uniform3fv(U_.U, A.u);
+      gl.uniform3fv(U_.N, DN); gl.uniform3fv(U_.D1, D1); gl.uniform3fv(U_.D2, D2);
+      gl.uniform1f(U_.rin, rIsco(spin)); gl.uniform1f(U_.rout, 40);
+      gl.uniform1f(U_.tempo, (tSec / RG_C) % 20000); gl.uniform1f(U_.esposizione, 5.0);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(tela, x0, y0, x1 - x0, y1 - y0);
+      return true;
+    }
+  };
+})();
 
 // ---------------------------------------------------------------- disegno
 function cerchio(x, y, r, col) { cx.beginPath(); cx.arc(x, y, Math.max(r, 0.4), 0, 2 * Math.PI); cx.fillStyle = col; cx.fill(); }
@@ -230,7 +345,8 @@ function disegna(dts) {
   const qBH = proietta([0, 0, 0]);
   const davanti = [], dietro = [];
   const ri = rIsco(spin);
-  if ($("m_gas").checked && qBH && pixel(60 * RG, qBH[2]) > 1.5) {
+  const disco = $("m_gas").checked && $("aspetto").value === "disco" && LENTE;
+  if ($("m_gas").checked && !disco && qBH && pixel(60 * RG, qBH[2]) > 1.5) {
     for (const g of gas) {
       const w = omega(g.r) * dts * verso;
       g.phi = Math.abs(w) > 6 ? Math.random() * 2 * Math.PI : g.phi + w;
@@ -240,7 +356,7 @@ function disegna(dts) {
   }
   const tSec = (t - 2000) * ANNO_S;
   const fasciaM = [];
-  if ($("m_gas").checked && qBH) {
+  if ($("m_gas").checked && !disco && qBH) {
     const ph0 = omega(R_MACCHIA) * tSec;
     for (let k = 0; k < 24; k++) {
       const q = proietta(puntoDisco(R_MACCHIA, ph0 - k * 0.035, 0)); if (q) fasciaM.push([q, k]);
@@ -261,9 +377,11 @@ function disegna(dts) {
     const rr = Math.min(9 * S, Math.max(1.6 * S, pixel(1.1 * RG, q[2]))) * (1 - k / 30);
     cerchio(q[0], q[1], rr, `rgba(255,236,160,${0.9 * (1 - k / 24)})`); } };
   disegnaGas(dietro); disegnaMacchia(true);
+  const lenteFatta = disco && LENTE.disegna(cx, tSec);
   if (qBH) {
     const rpx = pixel(RS, qBH[2]);
-    if ($("m_vero").checked) {
+    if (lenteFatta && !$("m_vero").checked) { /* ombra e disco gia' disegnati con la luce piegata */ }
+    else if ($("m_vero").checked) {
       cerchio(qBH[0], qBH[1], Math.max(pixel(rOrizzonte(spin) * RG, qBH[2]), 1.2 * S), "#000");
       cx.strokeStyle = "#8a8984"; cx.lineWidth = 1; cx.beginPath();
       cx.arc(qBH[0], qBH[1], Math.max(pixel(rOrizzonte(spin) * RG, qBH[2]), 1.2 * S), 0, 2 * Math.PI); cx.stroke();
@@ -408,9 +526,23 @@ cv.addEventListener("pointermove", e => {
 });
 cv.addEventListener("wheel", e => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0015)); }, {passive: false});
 function zoom(f) { cam.d = Math.max(minD(), Math.min(maxD(), cam.d * f)); }
+// viste del disco: camera a 30 RG (taglio: 6 gradi sopra il piano), con il piano del disco orizzontale sullo schermo
+function vistaDisco(alt) {
+  const dir = add(mul(D1, Math.cos(alt) * 0.8), add(mul(D2, Math.cos(alt) * 0.6), mul(DN, Math.sin(alt))));
+  const f = mul(dir, -1 / norm(dir));
+  segui = ""; $("segui").value = ""; cam.T = [0, 0, 0]; cam.d = (alt > 1 ? 45 : 32) * RG;
+  cam.pitch = Math.asin(dot(f, U0)); cam.yaw = Math.atan2(dot(f, R00), dot(f, F0)); cam.roll = 0;
+  A = assi();
+  const np = sub(DN, mul(f, dot(DN, f)));
+  if (norm(np) > 1e-6) cam.roll = Math.atan2(-dot(np, A.r), dot(np, A.u));
+  if ($("m_gas").checked && $("aspetto").value !== "disco" && LENTE) { $("aspetto").value = "disco"; $("aspetto").onchange(); }
+  const e = $("vel"); if (+e.value > 3) { e.value = 3; }
+}
+$("b_taglio").onclick = () => vistaDisco(6 * DEG);
+$("b_faccia").onclick = () => vistaDisco(80 * DEG);
 $("b_bh").onclick = () => { segui = ""; $("segui").value = ""; cam.T = [0, 0, 0]; if (norm(A.C) < cam.d * 0.9) cam.d = Math.max(minD(), norm(A.C)); };
 $("b_s2").onclick = () => { segui = "S2"; $("segui").value = "S2"; cam.d = Math.min(cam.d, 300); };
-$("b_terra").onclick = () => { cam.yaw = 0; cam.pitch = 0; segui = ""; $("segui").value = ""; cam.T = [0, 0, 0]; };
+$("b_terra").onclick = () => { cam.yaw = 0; cam.pitch = 0; cam.roll = 0; segui = ""; $("segui").value = ""; cam.T = [0, 0, 0]; };
 document.querySelectorAll("[data-z]").forEach(b => b.onclick = () => { segui = ""; $("segui").value = ""; cam.T = [0, 0, 0]; cam.d = +b.dataset.z; });
 document.querySelectorAll("[data-r]").forEach(b => { let tm = null;
   const giro = () => { const [y, p] = b.dataset.r.split(",").map(Number); cam.yaw += y * 0.06; cam.pitch = Math.max(-1.55, Math.min(1.55, cam.pitch + p * 0.06)); };
@@ -424,6 +556,8 @@ addEventListener("keydown", e => { if (e.target.tagName === "SELECT") return;
 $("b_pausa").onclick = () => { inPausa = !inPausa; $("b_pausa").textContent = inPausa ? "Riprendi" : "Pausa"; $("b_pausa").classList.toggle("attivo", inPausa); };
 $("b_indietro").onclick = () => { verso = -verso; $("b_indietro").classList.toggle("attivo", verso < 0); };
 $("b_oggi").onclick = () => { t = anniOra(); };
+$("aspetto").onchange = () => { $("nota_disco").style.display = $("aspetto").value === "disco" ? "" : "none";
+  if ($("aspetto").value === "disco" && !LENTE) $("nota_disco").textContent = "Questo computer non ha WebGL: il disco con l'effetto lente non si può disegnare."; };
 $("spin").oninput = () => { spin = +$("spin").value; semina(); };
 $("dim").onchange = () => { S = parseInt($("dim").value) / 100; document.documentElement.style.setProperty("--s", S); try { localStorage.setItem("sgra3d_dim", $("dim").value); } catch (e) {} };
 try { const v = localStorage.getItem("sgra3d_dim"); if (v) { $("dim").value = v; S = parseInt(v) / 100; document.documentElement.style.setProperty("--s", S); } } catch (e) {}
