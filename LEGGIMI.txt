@@ -1,4 +1,8 @@
-Sgr A* in 3D - versione 1.0 (22/11/2026)
+Sgr A* in 3D - versione 1.1 (22/11/2026)
+
+Novità della 1.1: il pannello di sinistra non finisce più sotto il pulsante «Nascondi i
+pannelli»; quello di destra è più stretto e scorre; senza Chrome la scena si apre in una
+finestra nuova di Firefox invece che in una scheda.
 © 2026 Edoardo Battistel
 
 Programma a sé: il buco nero al centro della Galassia in 3D, tutto in scala vera.

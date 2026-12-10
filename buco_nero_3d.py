@@ -29,7 +29,7 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
 
 NOME = "Sgr A* in 3D"
-VERSIONE = "1.0"
+VERSIONE = "1.1"
 COPYRIGHT = "© 2026 Edoardo Battistel"
 PORTA = 8793
 FIRMA = b"BucoNero3D"
@@ -76,6 +76,16 @@ def apri_finestra(url):
                 return b
             except OSError as e:
                 log("non riesco ad avviare", b, e)
+    # Firefox (il browser di Ubuntu): almeno una finestra nuova, non una scheda in mezzo alle altre
+    exe = shutil.which("firefox")
+    if exe:
+        try:
+            subprocess.Popen([exe, "--new-window", url], env=env, stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL, start_new_session=True)
+            log("aperta una finestra nuova di Firefox")
+            return "firefox"
+        except OSError as e:
+            log("non riesco ad avviare firefox", e)
     for cmd in (["xdg-open", url], ["gio", "open", url]):
         if shutil.which(cmd[0]):
             try:
