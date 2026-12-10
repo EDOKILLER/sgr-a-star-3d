@@ -16,6 +16,9 @@ Avvio:  python3 buco_nero_3d.py              apre la finestra (se e' gia' aperto
         python3 buco_nero_3d.py --salvaschermo   salvaschermo (resta in ascolto; parte da solo all'accesso)
         python3 buco_nero_3d.py --salvaschermo-ora   prova subito il salvaschermo
         python3 buco_nero_3d.py --minuti N       dopo quanti minuti senza mouse e tastiera parte il salvaschermo
+        python3 buco_nero_3d.py --rispetta-inibizioni / --ignora-inibizioni
+                                             il salvaschermo aspetta (o no) i programmi che chiedono di
+                                             restare svegli (di base: no, vedi minuti_salvaschermo)
         python3 buco_nero_3d.py --esporta-sfondo [cartella]
                                              pagina per lo sfondo animato del desktop (Hidamari)
 
@@ -34,7 +37,7 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
 
 NOME = "Sgr A* in 3D"
-VERSIONE = "1.7"
+VERSIONE = "1.8"
 COPYRIGHT = "© 2026 Edoardo Battistel"
 PORTA = 8793
 FIRMA = b"BucoNero3D"
@@ -324,7 +327,11 @@ def salvaschermo(subito=False):
         log(f"porta {PORTA_SS} occupata ({e}): salvaschermo non avviato")
         return 1
     soglia = minuti_salvaschermo() * 60000
-    log(f"salvaschermo in ascolto: parte dopo {soglia // 60000} minuti senza mouse e tastiera")
+    # di base le richieste di restare svegli si ignorano: GNOME ne mostra spesso una («mutter, idle-inhibit»)
+    # sempre attiva senza dire chi la fa, e il salvaschermo non partirebbe mai; muovendo il mouse si chiude subito
+    rispetta = bool(leggi_config().get("rispetta_inibizioni", False))
+    log(f"salvaschermo in ascolto: parte dopo {soglia // 60000} minuti senza mouse e tastiera"
+        + ("" if rispetta else " (anche se un programma chiede di restare svegli)"))
     if inattivo_ms() is None:
         log("ATTENZIONE: GNOME non risponde (org.gnome.Mutter.IdleMonitor): il salvaschermo automatico non funziona")
     proc, prof, inizio = None, None, 0.0
@@ -333,7 +340,7 @@ def salvaschermo(subito=False):
             idle = inattivo_ms()
             if proc is None:
                 if subito or (idle is not None and idle >= soglia and not schermo_bloccato()
-                              and not inattivita_inibita()):
+                              and not (rispetta and inattivita_inibita())):
                     esci_richiesto.clear()
                     proc, prof = apri_schermo_intero(url)
                     inizio = time.time()
@@ -430,7 +437,8 @@ def autotest():
     shutil.rmtree(tmp, ignore_errors=True)
     print(f"[info] GNOME: inattivo da {inattivo_ms()} ms; schermo vuoto dopo {ritardo_schermo_vuoto()} s; "
           f"salvaschermo dopo {minuti_salvaschermo()} minuti; schermo bloccato: {schermo_bloccato()}; "
-          f"inibito: {inattivita_inibita()}", flush=True)
+          f"inibito: {inattivita_inibita()} (" + ("rispettato" if leggi_config().get("rispetta_inibizioni") else
+          "ignorato dal salvaschermo") + ")", flush=True)
     env = ambiente_pulito()
     ok("ambiente pulito per il browser", "LD_LIBRARY_PATH" not in env or not getattr(sys, "frozen", False)
        or env.get("LD_LIBRARY_PATH") == os.environ.get("LD_LIBRARY_PATH_ORIG"))
@@ -448,6 +456,14 @@ if __name__ == "__main__":
         scrivi_config(cfg)
         print(f"Salvaschermo dopo {cfg['minuti_salvaschermo']} minuti (vale dal prossimo avvio del salvaschermo)")
         sys.exit(0)
+    for opz, val in (("--rispetta-inibizioni", True), ("--ignora-inibizioni", False)):
+        if opz in sys.argv:
+            cfg = leggi_config()
+            cfg["rispetta_inibizioni"] = val
+            scrivi_config(cfg)
+            print("Il salvaschermo " + ("aspetta" if val else "non aspetta piu'") + " i programmi che chiedono di restare "
+                  "svegli (vale dal prossimo avvio del salvaschermo)")
+            sys.exit(0)
     if "--salvaschermo" in sys.argv:
         sys.exit(salvaschermo())
     if "--salvaschermo-ora" in sys.argv:

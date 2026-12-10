@@ -1,4 +1,10 @@
-Sgr A* in 3D - versione 1.7 (25/11/2026)
+Sgr A* in 3D - versione 1.8 (25/11/2026)
+
+Novità della 1.8: il salvaschermo parte anche se un programma chiede a GNOME di restare
+sveglio. Sul PC di Edoardo c'è sempre una richiesta «mutter / idle-inhibit» che non dice da
+chi viene (resta anche chiudendo Claude), e con la 1.7 il salvaschermo non partiva mai. Muovendo
+il mouse si chiude subito. Per tornare al comportamento di prima: BucoNero3D --rispetta-inibizioni
+(e BucoNero3D --ignora-inibizioni per tornare a questo).
 
 Novità della 1.7: salvaschermo e sfondo animato, con una scena semplice (solo Sgr A* con il
 gas che gira, le stelle, le orbite e i nomi; niente pannelli, Terra e confronti) e una

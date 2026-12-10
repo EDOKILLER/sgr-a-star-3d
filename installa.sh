@@ -1,5 +1,5 @@
 #!/bin/bash
-# Sgr A* in 3D 1.7 - installazione come script (senza compilare). (c) 2026 Edoardo Battistel
+# Sgr A* in 3D 1.8 - installazione come script (senza compilare). (c) 2026 Edoardo Battistel
 set -e
 # il salvaschermo in ascolto usa l'eseguibile: va fermato prima di sostituirlo
 pkill -f "BucoNero3D --salvaschermo" 2>/dev/null || true

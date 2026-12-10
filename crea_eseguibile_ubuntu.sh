@@ -1,5 +1,5 @@
 #!/bin/bash
-# Sgr A* in 3D 1.7 - eseguibile con PyInstaller (Ubuntu)
+# Sgr A* in 3D 1.8 - eseguibile con PyInstaller (Ubuntu)
 # 1) autotest dello script  2) compilazione  3) autotest dell'eseguibile  4) installazione
 # Usa il venv ~/Claude/Astropy/venv_compila (PyInstaller). Il programma usa solo la libreria
 # standard di Python: l'eseguibile e' piccolo.  (c) 2026 Edoardo Battistel
