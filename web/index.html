@@ -35,7 +35,7 @@ input[type=checkbox]{width:calc(15px*var(--s));height:calc(15px*var(--s));accent
 <canvas id="c"></canvas>
 <div id="pannello">
  <h1>Sgr A* in 3D</h1>
- <div class="piccolo">Tutto in scala vera. Trascina per ruotare, rotellina (o pizzico) per avvicinarti, frecce o W A S D per spostarti (Maiuscolo = più veloce).</div>
+ <div class="piccolo">Tutto in scala vera. Trascina per ruotare attorno al punto guardato, rotellina (o pizzico) o frecce su/giù per avvicinarti, frecce sinistra/destra per spostarti di lato (Maiuscolo = più veloce). Doppio clic su Sgr A* o su una stella: ci si gira intorno.</div>
  <div class="riga">Testo: <select id="dim"><option>100 %</option><option>125 %</option><option selected>150 %</option><option>175 %</option><option>200 %</option></select></div>
  <h2>Dove guardare</h2>
  <div class="riga"><button id="b_bh">Buco nero</button><button id="b_s2">Segui S2</button><button id="b_terra">Vista dalla Terra</button></div>
@@ -345,6 +345,16 @@ function aggiornaTesti() {
 const tasti = new Set();
 addEventListener("keydown", e => { if (e.target.tagName === "SELECT") return; tasti.add(e.key.toLowerCase()); if (e.key.startsWith("Arrow")) e.preventDefault(); });
 addEventListener("keyup", e => tasti.delete(e.key.toLowerCase()));
+// la camera resta dov'e' e guarda un punto nuovo, che diventa il centro della rotazione
+let lontanoDalBH = false;
+function puntaVerso(P) {
+  const C = A.C, v = sub(P, C), d = norm(v);
+  if (d < 1e-9) return;
+  const f = mul(v, 1 / d);
+  cam.T = P; cam.d = Math.max(minD(), d);
+  cam.pitch = Math.asin(Math.max(-1, Math.min(1, dot(f, U0))));
+  cam.yaw = Math.atan2(dot(f, R00), dot(f, F0));
+}
 function muovi(dt) {
   let av = 0, la = 0;
   if (tasti.has("arrowup") || tasti.has("w")) av += 1;
@@ -352,13 +362,33 @@ function muovi(dt) {
   if (tasti.has("arrowleft") || tasti.has("a")) la -= 1;
   if (tasti.has("arrowright") || tasti.has("d")) la += 1;
   if (!av && !la) return;
-  if (segui) { cam.T = posizione(stelle.find(x => x.nome === segui), t).p; segui = ""; $("segui").value = ""; }
-  const v = cam.d * (tasti.has("shift") ? 2.5 : 0.6) * dt;
-  // avanti = verso il punto guardato: ci si avvicina (la distanza cala) e il punto si sposta in avanti
-  if (av) { const passo = av * v; if (av > 0 && cam.d > minD() * 1.05) cam.d = Math.max(minD(), cam.d - passo * 0.5);
-    cam.T = add(cam.T, mul(A.f, passo * 0.5)); }
-  if (la) cam.T = add(cam.T, mul(A.r, la * v));
+  const veloce = tasti.has("shift") ? 2.5 : 1;
+  // avanti/indietro = avvicinarsi/allontanarsi dal punto guardato (il centro della rotazione non si sposta,
+  // cosi' girando la vista l'oggetto guardato resta al centro dello schermo)
+  if (av) zoom(Math.exp(-av * 1.2 * veloce * dt));
+  if (la) {
+    if (segui) { cam.T = posizione(stelle.find(x => x.nome === segui), t).p; segui = ""; $("segui").value = ""; }
+    cam.T = add(cam.T, mul(A.r, la * cam.d * 0.6 * veloce * dt));
+    // se il buco nero e' tornato quasi al centro dello schermo, la rotazione torna attorno a lui
+    A = assi();
+    const q = proietta([0, 0, 0]);
+    const scarto = q ? Math.hypot(q[0] - W / 2, q[1] - H / 2) / Math.min(W, H) : 1;
+    if (scarto > 0.08) lontanoDalBH = true;                   // isteresi: prima ci si allontana, poi si torna
+    else if (lontanoDalBH && scarto < 0.04) { puntaVerso([0, 0, 0]); lontanoDalBH = false; }
+  }
 }
+cv.addEventListener("dblclick", e => {
+  // l'oggetto piu' vicino al clic (entro 40 pixel): Sgr A* o una stella
+  let meglio = null, dm = 40 * S;
+  const qb = proietta([0, 0, 0]);
+  if (qb) { const d = Math.hypot(qb[0] - e.clientX, qb[1] - e.clientY); if (d < dm) { dm = d; meglio = {nome: "", p: [0, 0, 0]}; } }
+  for (const s of stelle) { const p = posizione(s, t).p, q = proietta(p);
+    if (q) { const d = Math.hypot(q[0] - e.clientX, q[1] - e.clientY); if (d < dm) { dm = d; meglio = {nome: s.nome, p}; } } }
+  if (!meglio) return;
+  puntaVerso(meglio.p);
+  segui = meglio.nome; $("segui").value = meglio.nome;
+  if (meglio.nome) cam.d = Math.min(cam.d, 300);
+});
 const minD = () => 0.12, maxD = () => 80000;
 let pt = new Map(), pinch = 0;
 cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); pt.set(e.pointerId, [e.clientX, e.clientY]); cv.classList.add("trascina"); });
@@ -373,9 +403,9 @@ cv.addEventListener("pointermove", e => {
 });
 cv.addEventListener("wheel", e => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0015)); }, {passive: false});
 function zoom(f) { cam.d = Math.max(minD(), Math.min(maxD(), cam.d * f)); }
-$("b_bh").onclick = () => { segui = ""; $("segui").value = ""; cam.T = [0, 0, 0]; };
+$("b_bh").onclick = () => { segui = ""; $("segui").value = ""; cam.T = [0, 0, 0]; if (norm(A.C) < cam.d * 0.9) cam.d = Math.max(minD(), norm(A.C)); };
 $("b_s2").onclick = () => { segui = "S2"; $("segui").value = "S2"; cam.d = Math.min(cam.d, 300); };
-$("b_terra").onclick = () => { cam.yaw = 0; cam.pitch = 0; };
+$("b_terra").onclick = () => { cam.yaw = 0; cam.pitch = 0; segui = ""; $("segui").value = ""; cam.T = [0, 0, 0]; };
 document.querySelectorAll("[data-z]").forEach(b => b.onclick = () => { segui = ""; $("segui").value = ""; cam.T = [0, 0, 0]; cam.d = +b.dataset.z; });
 document.querySelectorAll("[data-r]").forEach(b => { let tm = null;
   const giro = () => { const [y, p] = b.dataset.r.split(",").map(Number); cam.yaw += y * 0.06; cam.pitch = Math.max(-1.55, Math.min(1.55, cam.pitch + p * 0.06)); };

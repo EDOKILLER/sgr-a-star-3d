@@ -1,4 +1,10 @@
-Sgr A* in 3D - versione 1.1 (22/11/2026)
+Sgr A* in 3D - versione 1.2 (22/11/2026)
+
+Novità della 1.2: girando la vista l'oggetto guardato resta al centro. Le frecce su/giù
+ora avvicinano e allontanano dal punto guardato (prima spostavano anche il centro della
+rotazione oltre il buco nero, che poi spariva ruotando); sinistra/destra spostano di lato e,
+se Sgr A* torna al centro dello schermo, la rotazione torna attorno a lui. Doppio clic su
+Sgr A* o su una stella: diventa il centro della rotazione (una stella viene anche seguita).
 
 Novità della 1.1: il pannello di sinistra non finisce più sotto il pulsante «Nascondi i
 pannelli»; quello di destra è più stretto e scorre; senza Chrome la scena si apre in una
@@ -22,7 +28,8 @@ Installazione
 Comandi
   - trascinare con il mouse: ruotare; rotellina (o pizzico): avvicinarsi e allontanarsi,
     dall'orizzonte (0,12 UA) a 80 000 UA;
-  - frecce o W A S D: spostarsi (avanti/indietro, sinistra/destra), Maiuscolo = più veloce;
+  - frecce su/giù (W/S): avvicinarsi e allontanarsi; sinistra/destra (A/D): spostarsi di lato;
+    Maiuscolo = più veloce; doppio clic su un oggetto: ruotarci intorno;
   - pulsanti: «Buco nero», «Segui S2», «Vista dalla Terra», salti di scala (Orizzonte, Disco,
     Pericentro di S2, Stelle S), rotazione a pulsanti, menu «Segui» per ogni stella;
   - tempo: da 0,1 secondi al secondo a 4 anni al secondo, pausa, all'indietro, «Oggi»;
